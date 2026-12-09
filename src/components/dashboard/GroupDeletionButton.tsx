@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import toast, { Toaster } from "react-hot-toast";
 import {
   AlertDialog,
@@ -12,7 +13,6 @@ import {
 import { useState } from "react";
 import { Loader, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import BorderGlow from "../BorderGlow";
 
 export function GroupDeletionButton({
   id,
@@ -41,8 +41,7 @@ export function GroupDeletionButton({
         toast.success("Group deleted successfully", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚀",
-          style: { backgroundColor: "#005f08", color: "#fff" },
+          style: toastStyles.success,
         });
         setTimeout(() => {
           setOpen(false);
@@ -52,8 +51,7 @@ export function GroupDeletionButton({
         toast.error("Group not found", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setTimeout(() => {
           setOpen(false);
@@ -65,8 +63,7 @@ export function GroupDeletionButton({
       toast.error("Failed to delete group", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setTimeout(() => {
         setOpen(false);
@@ -83,18 +80,7 @@ export function GroupDeletionButton({
           </span>
         </AlertDialogTrigger>
         <AlertDialogContent className="bg-transparent border-none p-0 rounded-xl md:w-fit w-[300px] justify-center">
-          <BorderGlow
-            edgeSensitivity={30}
-            glowColor="174 190 0"
-            borderRadius={16}
-            glowRadius={12}
-            glowIntensity={2}
-            coneSpread={15}
-            animated={true}
-            colors={["#7ccf00"]}
-            backgroundColor="#18181b"
-            className=" m-auto w-fit p-6"
-          >
+          <div className="panel m-auto w-fit p-6">
             <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
               <AlertDialogDescription>
@@ -105,7 +91,7 @@ export function GroupDeletionButton({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="flex md:flex-row flex-col w-full mt-5">
-              <AlertDialogCancel className="hover:text-zinc-700 text-zinc-800 hover:bg-zinc-200/80 cursor-pointer">
+              <AlertDialogCancel className="text-zinc-200 hover:text-zinc-50 hover:bg-zinc-800 cursor-pointer">
                 Cancel
               </AlertDialogCancel>
               <Button
@@ -120,7 +106,7 @@ export function GroupDeletionButton({
                 )}
               </Button>
             </AlertDialogFooter>
-          </BorderGlow>
+          </div>
         </AlertDialogContent>
       </AlertDialog>
       <Toaster position="bottom-center" />

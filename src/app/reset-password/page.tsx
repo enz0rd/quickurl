@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, FormProvider } from "react-hook-form";
@@ -10,7 +11,6 @@ import Link from "next/link";
 import { ArrowLeft, Loader } from "lucide-react";
 import Header from "@/app/header";
 import { useState } from "react";
-import { motion } from "framer-motion";
 
 const formSchema = z
   .object({
@@ -44,8 +44,7 @@ export default function Page() {
         {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
     } else if (errors.confirmNewPassword) {
@@ -54,8 +53,7 @@ export default function Page() {
         {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
     }
@@ -73,8 +71,7 @@ export default function Page() {
         toast.error("Invalid or missing reset token.", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -96,8 +93,7 @@ export default function Page() {
           toast.error(result.error || "Invalid or missing reset token.", {
             duration: 3000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setIsSubmitted(false);
           return;
@@ -106,8 +102,7 @@ export default function Page() {
           toast.error("Invalid or expired reset token.", {
             duration: 3000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setIsSubmitted(false);
           return;
@@ -115,8 +110,7 @@ export default function Page() {
         toast.error("An error occurred while processing your request.", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsSubmitted(false);
         return;
@@ -125,8 +119,7 @@ export default function Page() {
       toast.success("Password reset successfully", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚀",
-        style: { backgroundColor: "#007a00", color: "#fff" },
+        style: toastStyles.success,
       });
       setTimeout(() => (window.location.href = "/login"), 3000);
     } catch (error) {
@@ -134,8 +127,7 @@ export default function Page() {
       toast.error("An error occurred while processing your request.", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
 
       setIsSubmitted(false);
@@ -143,36 +135,27 @@ export default function Page() {
   };
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start w-[80%] max-w-[500px]">
         <div className="flex flex-col gap-2 items-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+          <h1
             className="text-4xl font-bold"
           >
             reset password
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-gray-500 text-md mx-2 text-center text-wrap"
+          </h1>
+          <p
+            className="text-zinc-400 text-md mx-2 text-center text-wrap"
           >
             please enter your new password and confirm it below. Make sure to
             use a strong password that you haven't used before.
-          </motion.p>
+          </p>
           <FormProvider {...methods}>
             <form
               onSubmit={methods.handleSubmit(onSubmit, onError)}
               className="flex mt-3 flex-col gap-4 w-full max-w-[300px]"
             >
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4 }}
+              <div
                 className="flex flex-col gap-1"
               >
                 <label
@@ -184,14 +167,12 @@ export default function Page() {
                 <Input
                   type="password"
                   placeholder="new password"
+                  aria-label="new password"
                   {...methods.register("newPassword")}
                   className="border-zinc-500 text-zinc-300"
                 />
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.6 }}
+              </div>
+              <div
                 className="flex flex-col gap-1"
               >
                 <label
@@ -203,18 +184,16 @@ export default function Page() {
                 <Input
                   type="password"
                   placeholder="confirm new password"
+                  aria-label="confirm new password"
                   {...methods.register("confirmNewPassword")}
                   className="border-zinc-500 text-zinc-300"
                 />
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.8 }}
+              </div>
+              <div
                 className="w-full"
               >
                 <Button
-                  className="bg-zinc-200 text-zinc-900 cursor-pointer w-full hover:bg-zinc-300"
+                  className="cursor-pointer w-full"
                   type="submit"
                   disabled={isSubmitting}
                 >
@@ -224,23 +203,20 @@ export default function Page() {
                     "reset password"
                   )}
                 </Button>
-              </motion.div>
+              </div>
             </form>
           </FormProvider>
         </div>
         <Toaster />
       </main>
       <footer className="row-start-3 flex flex-col gap-[24px] flex-wrap items-center justify-center">
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 1 }}
+        <div
         >
             <Link href="/" className="flex flex-row gap-2 items-center">
             <ArrowLeft className="w-4 h-4" />
             <p>back to home</p>
             </Link>
-        </motion.div>
+        </div>
         <FooterInfo />
       </footer>
     </div>

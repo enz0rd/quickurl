@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import React, { useEffect, useState } from "react";
 import Header from "@/app/header";
 import FooterInfo from "@/components/FooterInfo";
@@ -29,7 +30,6 @@ import { OsChart } from "@/components/data-analysis/OsChart";
 import RateLimitDisplay from "@/components/data-analysis/RateLimitDisplay";
 import TotalClicksDisplay from "@/components/data-analysis/TotalClicksDisplay";
 import TotalLinksDisplay from "@/components/data-analysis/TotalLinksDisplay";
-import { motion } from "framer-motion";
 
 type GraphsFilters = {
   slug: string;
@@ -206,8 +206,7 @@ export default function Page() {
       toast.error("User plan not found. Please log in again.", {
         duration: 10000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setTimeout(() => {
         window.location.href = "/login";
@@ -227,8 +226,7 @@ export default function Page() {
       toast.error("Failed to validate user plan. Please try again later.", {
         duration: 10000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setTimeout(() => {
         window.location.href = "/";
@@ -240,8 +238,7 @@ export default function Page() {
       toast.error("Unauthorized access. Please log in again.", {
         duration: 10000,
         position: "bottom-center",
-        icon: "🔒",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setTimeout(() => {
         window.location.href = "/login";
@@ -257,8 +254,7 @@ export default function Page() {
         {
           duration: 10000,
           position: "bottom-center",
-          icon: "🔒",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
       setTimeout(() => {
@@ -287,8 +283,7 @@ export default function Page() {
         toast.error("Link not found", {
           duration: 10000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setNoData(true);
         setIsLoading(false);
@@ -297,8 +292,7 @@ export default function Page() {
       toast.error("Failed to fetch data. Please try again later.", {
         duration: 10000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       const errorData = await response.json();
       console.log("Error fetching data:", errorData);
@@ -321,8 +315,7 @@ export default function Page() {
       toast.error("No data found for the selected filters.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "📉",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     }
   };
@@ -357,63 +350,45 @@ export default function Page() {
   };
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
       <main className="flex flex-col gap-[32px] row-start-2 items-center justify-center sm:items-start w-full">
         <div className="flex flex-col gap-2 items-center m-auto">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+          <h1
             className="text-4xl font-bold"
           >
             analysis
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-gray-500 text-md mx-2 text-wrap"
+          </h1>
+          <p
+            className="text-zinc-400 text-md mx-2 text-wrap"
           >
             gain insights into your link access — effortlessly.
-          </motion.p>
+          </p>
           {slug !== "" ? (
-            <motion.small
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
+            <small
               className="text-xs text-zinc-400"
             >
               slug: <span className="text-lime-500">{slug}</span>
-            </motion.small>
+            </small>
           ) : (
-            <motion.small
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
+            <small
               className="text-xs text-zinc-400"
             >
               filtering: <span className="text-lime-500">all links</span>
-            </motion.small>
+            </small>
           )}
         </div>
         <div className="w-full flex flex-row gap-4 flex-wrap justify-center mx-auto container md:w-[60rem]">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 w-full">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
+            <div
               className="col-span-1 md:col-span-2"
             >
               <RateLimitDisplay
                 max={insights?.rateLimit?.limit || 0}
                 value={insights?.rateLimit?.remaining || 0}
               />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
+            </div>
+            <div
               className="col-span-1 md:col-span-2 flex gap-3"
             >
               <TotalClicksDisplay
@@ -424,12 +399,9 @@ export default function Page() {
                 value={insights?.totalLinks}
                 plan={insights?.plan}
               />
-            </motion.div>
+            </div>
           </div>
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
+          <div
           className="flex md:flex-row flex-col w-full md:justify-end justify-center gap-2 items-end">
             <div className="flex flex-col gap-1 md:w-fit w-full">
               <small className="text-xs text-zinc-400">period:</small>
@@ -631,7 +603,7 @@ export default function Page() {
             <div className="flex md:flex-row flex-col gap-2 md:mt-0 mt-2 md:w-fit w-full">
               <Button
                 onClick={handleFilterChange}
-                className="cursor-pointer bg-lime-600 md:w-fit w-full justify-between hover:bg-lime-700 text-white px-4 py-2 rounded-lg flex items-center gap-1"
+                className="cursor-pointer bg-lime-500 md:w-fit w-full justify-between hover:bg-lime-400 text-zinc-950 px-4 py-2 rounded-lg flex items-center gap-1"
               >
                 <span className="md:hidden inline">Filter</span>
                 <div className="flex flex-row">
@@ -651,23 +623,20 @@ export default function Page() {
                 <RefreshCcwIcon className="w-4 h-4" />
               </Button>
             </div>
-          </motion.div>
+          </div>
           {isLoading ? (
             <div className="w-full h-[80vh] flex items-center justify-center">
               <Loader className="w-6 h-6 animate-spin" />
             </div>
           ) : noData ? (
             <div className="w-full h-[80vh] flex items-center justify-center">
-              <p className="text-gray-500 text-lg">
+              <p className="text-zinc-400 text-lg">
                 No data available for the selected filters.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 w-full">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.6 }}
+              <div
                 className="col-span-1 md:col-span-2"
               >
                 <AccessChart
@@ -677,37 +646,28 @@ export default function Page() {
                   period={graphsFilters.access.last as "30d" | "15d" | "5d"}
                   data={chartsData.accessChart}
                 />
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.6 }}
+              </div>
+              <div
                 className="col-span-1 md:col-span-2"
               >
                 <BrowserChart
                   browsers={graphsFilters.browser}
                   data={chartsData.browserChart}
                 />
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.6 }}
+              </div>
+              <div
                 className="col-span-1 md:col-span-2"
               >
                 <LocationChart
                   location={graphsFilters.location}
                   data={chartsData.locationChart}
                 />
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.6 }}
+              </div>
+              <div
                 className="col-span-1 md:col-span-2"
               >
                 <OsChart os={graphsFilters.os} data={chartsData.osChart} />
-              </motion.div>
+              </div>
             </div>
           )}
         </div>

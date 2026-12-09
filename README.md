@@ -49,18 +49,29 @@ Check changelog at [changelog.md](/changelog.md)
     npm install
     ```
 
-3. **Set up environment variables:**
-    - Copy `.env.example` to `.env` and fill in your database credentials.
-
-4. **Run database migrations:**
+3. **Start the local services** (Postgres, Redis + HTTP proxy, Mailpit):
     ```bash
-    npx prisma migrate dev
+    docker compose up -d
     ```
 
-5. **Start the development server:**
+4. **Set up environment variables:**
+    ```bash
+    cp env.local.sample .env
+    ```
+    The sample works as is with the services above. For a hosted setup, see `.env.example`.
+
+5. **Run database migrations:**
+    ```bash
+    npx prisma migrate deploy && npx prisma generate
+    ```
+
+6. **Start the development server:**
     ```bash
     npm run dev
     ```
+
+The app runs at http://localhost:3000 and outgoing e-mails show up at http://localhost:8025.
+Stripe checkout needs real test keys in `.env`.
 
 ## Contributing
 

@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -85,8 +86,7 @@ export default function ImportLinksModal() {
         {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
     }
@@ -123,8 +123,7 @@ export default function ImportLinksModal() {
         toast.success("Links imported successfully!", {
           duration: 3000,
           position: "bottom-center",
-          icon: "✅",
-          style: { backgroundColor: "#007500", color: "#fff" },
+          style: toastStyles.success,
         });
         setIsImporting(false);
         setTimeout(() => {
@@ -138,8 +137,7 @@ export default function ImportLinksModal() {
         {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
       setIsImporting(false);
@@ -220,7 +218,7 @@ export default function ImportLinksModal() {
       <Toaster />
       <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
         <AlertDialogTrigger asChild>
-          <Button className="bg-zinc-200 hover:bg-zinc-200/60 text-zinc-900 cursor-pointer w-24">
+          <Button className="cursor-pointer w-24">
             import
           </Button>
         </AlertDialogTrigger>
@@ -233,8 +231,7 @@ export default function ImportLinksModal() {
                   toast.error("Cannot close while import is in progress", {
                     duration: 3000,
                     position: "bottom-center",
-                    icon: "🚫",
-                    style: { backgroundColor: "#790000", color: "#fff" },
+                    style: toastStyles.error,
                   });
                 } else {
                   setIsOpen(false);

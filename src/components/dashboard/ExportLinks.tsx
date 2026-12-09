@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import React from "react";
 import * as XLSX from "xlsx";
 import {
@@ -19,7 +20,6 @@ import {
 import { Button } from "../ui/button";
 import toast, { Toaster } from "react-hot-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-import BorderGlow from "../BorderGlow";
 
 export default function ExportLinksButton() {
   var [open, setOpen] = React.useState(false);
@@ -69,8 +69,7 @@ export default function ExportLinksButton() {
         toast.error(errorMessage, {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -132,8 +131,7 @@ export default function ExportLinksButton() {
       toast.error("Failed to export links. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     } finally {
       setLoading(false);
@@ -167,18 +165,7 @@ export default function ExportLinksButton() {
           </Tooltip>
         </AlertDialogTrigger>
         <AlertDialogContent className="bg-transparent border-none p-0 rounded-xl md:w-fit w-[300px] justify-center">
-          <BorderGlow
-            edgeSensitivity={30}
-            glowColor="174 190 0"
-            borderRadius={16}
-            glowRadius={12}
-            glowIntensity={2}
-            coneSpread={15}
-            animated={true}
-            colors={["#7ccf00"]}
-            backgroundColor="#18181b"
-            className=" m-auto w-fit p-6"
-          >
+          <div className="panel m-auto w-fit p-6">
             <AlertDialogHeader className="flex flex-col gap-2 justify-between">
               <div className="flex flex-row justify-between items-start">
                 <AlertDialogTitle className="text-xl font-semibold flex gap-2 items-center">
@@ -241,7 +228,7 @@ export default function ExportLinksButton() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          </BorderGlow>
+          </div>
         </AlertDialogContent>
       </AlertDialog>
     </>

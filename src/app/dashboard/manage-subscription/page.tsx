@@ -1,11 +1,11 @@
 'use client';
+import { toastStyles } from "@/lib/toastStyles";
 import Header from "@/app/header";
 import CancelSubscriptionButton from "@/components/dashboard/manage-subscription/CancelSubscriptionButton";
 import FooterInfo from "@/components/FooterInfo";
 import { Loader } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
-import { motion } from "framer-motion";
 
 type SubscriptionData = {
     amount: number,
@@ -19,6 +19,7 @@ type SubscriptionData = {
 
 export default function Page() {
     const [isFetchingData, setIsFetchingData] = useState(true);
+    const [hasError, setHasError] = useState(false);
     const [subscriptionData, setSubscriptionData] = useState<SubscriptionData>({
         amount: 0,
         cardLast4: "",
@@ -37,8 +38,7 @@ export default function Page() {
                 toast.error("You need to be logged in to access this page.", {
                     duration: 10000,
                     position: "bottom-center",
-                    icon: "🚫",
-                    style: { backgroundColor: "#790000", color: "#fff" },
+                    style: toastStyles.error,
                 });
                 setTimeout(() => window.location.href = "/login", 2000);
             }
@@ -53,11 +53,11 @@ export default function Page() {
             });
 
             if (!res.ok) {
+                setHasError(true);
                 toast.error("Failed to fetch subscription data. Please try again later.", {
                     duration: 10000,
                     position: "bottom-center",
-                    icon: "🚫",
-                    style: { backgroundColor: "#790000", color: "#fff" },
+                    style: toastStyles.error,
                 });
                 return;
             }
@@ -66,43 +66,39 @@ export default function Page() {
             setSubscriptionData(data);
             setIsFetchingData(false);
         }
-        if (isFetchingData) {
-            fetchData();
-        }
-    })
+        fetchData().catch(() => setHasError(true));
+    }, [])
 
     return (
-        <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+        <div className="page-shell">
             <Header />
             <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
                 <div className="flex flex-col gap-2 items-center m-auto">
-                    <motion.h1
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="text-4xl font-bold">subscription</motion.h1>
-                    <motion.p
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="text-gray-500 text-md mx-2 text-wrap">
+                    <h1
+                    className="text-4xl font-bold">subscription</h1>
+                    <p
+                    className="text-zinc-400 text-md mx-2 text-wrap">
                         manage your subscription
-                    </motion.p>
-                    {isFetchingData ? (
-                        <motion.div 
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
+                    </p>
+                    {hasError ? (
+                        <div role="alert" className="flex flex-col items-center gap-3 mt-4 text-center">
+                            <span className="text-zinc-300">We couldn&apos;t load your subscription.</span>
+                            <button
+                                type="button"
+                                onClick={() => window.location.reload()}
+                                className="cursor-pointer rounded-full bg-lime-500 text-zinc-950 px-5 py-2 text-sm font-semibold">
+                                try again
+                            </button>
+                        </div>
+                    ) : isFetchingData ? (
+                        <div
                         className="flex flex-col items-center">
-                            <span className="text-gray-500 text-md">Loading subscription data...</span>
-                            <Loader className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mt-4"/>
-                        </motion.div>
+                            <span className="text-zinc-400 text-md">Loading subscription data...</span>
+                            <Loader className="animate-spin h-8 w-8 mt-4"/>
+                        </div>
                     ) : (
                         <>
-                            <motion.div
-                            initial={{ opacity: 0, y: -20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5 }}
+                            <div
                             className="flex flex-col gap-2 group items-center text-center">
                                 <div className="flex flex-row gap-2">
                                     <span className="text-sm font-semibold">plan:</span>
@@ -128,7 +124,7 @@ export default function Page() {
                                     <span className="text-sm font-semibold">status:</span>
                                     <span className="text-sm">{subscriptionData.status}</span>
                                 </div>
-                            </motion.div>
+                            </div>
                             {subscriptionData.productName !== "free plan" && subscriptionData.status !== "canceled" && (
                                 <CancelSubscriptionButton subscriptionId={subscriptionData.subscriptionId} />
                             )}

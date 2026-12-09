@@ -1,5 +1,19 @@
 # quickurl changelog:
 
+## 09/12/2026 - V0.0.12 - New look
+Implemented:
+- New interface on every screen &#9989;
+   - Shorten from a single field: your long link compresses into the short one &#9989;
+   - Animated background, glow effects and page transitions &#9989;
+   - New font, colors and header &#9989;
+- "Updates and news" now opens only when you click it &#9989;
+- Local development setup with Docker Compose &#9989;
+
+Bugfix:
+- Unreadable text on some dialog and call-to-action buttons &#9989;
+- Subscription page shows an error and a retry button instead of loading forever &#9989;
+- Privacy policy layout and broken characters &#9989;
+
 ## 24/04/2026 - V0.0.11 - Extension release, frontend update
 Implemented:
 - Rate limit, total clicks and total links indicator on data-analysis page &#9989;

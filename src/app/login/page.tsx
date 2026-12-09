@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import { ArrowLeft, IdCardLanyard, Loader } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -12,7 +13,6 @@ import toast, { Toaster } from "react-hot-toast";
 import FooterInfo from "@/components/FooterInfo";
 import Header from "@/app/header";
 import TwoFALoginModal from "@/components/TwoFALoginModal";
-import { motion } from "framer-motion";
 
 const formSchema = z.object({
   email: z.string().email(),
@@ -42,15 +42,13 @@ export default function Page() {
       toast.error("Please enter a valid email", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     } else if (errors.password) {
       toast.error(errors.password.message || "Password is required", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     }
   };
@@ -90,8 +88,7 @@ export default function Page() {
         toast.success("Login successful, redirecting...", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚀",
-          style: { backgroundColor: "#005f08", color: "#fff" },
+          style: toastStyles.success,
         });
 
         setTimeout(() => {
@@ -104,56 +101,46 @@ export default function Page() {
       toast.error(error.message, {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     }
   };
 
   return (
     <>
-      <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+      <div className="page-shell">
         <Header />
         <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
           <TwoFALoginModal userEmail={userEmail} open={isTwoFaModalOpen} />
           <div className="flex flex-col gap-2 items-center">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+            <h1
               className="text-4xl font-bold"
             >
               login
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-gray-500 text-md mx-2 text-wrap"
+            </h1>
+            <p
+              className="text-zinc-400 text-md mx-2 text-wrap"
             >
               keep and manage your links with ease
-            </motion.p>
-            <motion.form
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
+            </p>
+            <form
               onSubmit={handleSubmit(onSubmit, onError)}
-              className="flex flex-col w-full mt-5"
+              className="flex flex-col gap-3 w-full max-w-xs mt-6"
             >
               <Input
-                className="rounded-b-none border-zinc-600 bg-zinc-800/60"
                 type="email"
                 placeholder="Email"
+                aria-label="Email"
                 {...register("email")}
               />
               <Input
-                className="rounded-t-none border-zinc-600 bg-zinc-800/60"
                 type="password"
                 placeholder="Password"
+                aria-label="Password"
                 {...register("password")}
               />
               <Button
-                className="mt-5 bg-zinc-200 text-zinc-900 cursor-pointer hover:bg-zinc-300"
+                className="mt-5 cursor-pointer"
                 type="submit"
                 disabled={isLoggingIn}
               >
@@ -161,16 +148,13 @@ export default function Page() {
               </Button>
               <Link
                 href="/forgot-password"
-                className="text-sm text-zinc-500 text-center mt-3 hover:text-zinc-300"
+                className="text-sm text-zinc-400 text-center mt-3 hover:text-zinc-300"
               >
                 forgot password?
               </Link>
-            </motion.form>
+            </form>
           </div>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
+          <div
             className="flex w-full justify-center"
           >
             <Link
@@ -180,7 +164,7 @@ export default function Page() {
               <IdCardLanyard className="w-4 h-4" />
               <p>register</p>
             </Link>
-          </motion.div>
+          </div>
           <Toaster />
         </main>
         <footer className="row-start-3 flex flex-col gap-[24px] flex-wrap items-center justify-center">

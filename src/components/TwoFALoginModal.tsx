@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -13,7 +14,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import toast from "react-hot-toast";
-import BorderGlow from "./BorderGlow";
 
 const formSchema = z.object({
   code: z
@@ -62,8 +62,7 @@ export default function TwoFALoginModal({
           toast.error("Invalid 2FA code", {
             duration: 3000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setIsLoading(false);
           return;
@@ -71,8 +70,7 @@ export default function TwoFALoginModal({
         toast.error("Error submitting 2FA code", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsLoading(false);
         return;
@@ -90,8 +88,7 @@ export default function TwoFALoginModal({
       toast.success("Login successful, redirecting...", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚀",
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
 
       setTimeout(() => {
@@ -101,8 +98,7 @@ export default function TwoFALoginModal({
       toast.error("Error submitting 2FA code", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
     }
@@ -122,8 +118,7 @@ export default function TwoFALoginModal({
         toast.error("Error resetting 2FA", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsLoading(false);
         return;
@@ -134,8 +129,7 @@ export default function TwoFALoginModal({
       toast.success(result.message, {
         duration: 5000,
         position: "bottom-center",
-        icon: "✅",
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
       setTimeout(() => {
         window.location.reload();
@@ -145,8 +139,7 @@ export default function TwoFALoginModal({
       toast.error("Error resetting 2FA", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
     }
@@ -155,18 +148,7 @@ export default function TwoFALoginModal({
   return (
     <AlertDialog open={open}>
       <AlertDialogContent className="z-[999] bg-transparent border-none w-[400px] flex flex-col gap-4 justify-center">
-        <BorderGlow
-          edgeSensitivity={30}
-          glowColor="174 190 0"
-          borderRadius={16}
-          glowRadius={12}
-          glowIntensity={2}
-          coneSpread={15}
-          animated={true}
-          colors={["#7ccf00"]}
-          backgroundColor="#18181b"
-          className=" m-auto w-fit p-6"
-        >
+        <div className="panel m-auto w-fit p-6">
             <AlertDialogHeader className="flex flex-row justify-between items-start">
             <div className="flex flex-col gap-2">
                 <AlertDialogTitle className="flex flex-row gap-2 items-center font-bold">
@@ -214,7 +196,7 @@ export default function TwoFALoginModal({
                 ) : null}
             </Button>
             </form>
-        </BorderGlow>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   );

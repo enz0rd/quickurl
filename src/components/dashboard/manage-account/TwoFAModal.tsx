@@ -1,4 +1,5 @@
 'use client';
+import { toastStyles } from "@/lib/toastStyles";
 import { useEffect, useState } from "react";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -67,8 +68,7 @@ export default function TwoFAModal({ onActivate2FA }: { onActivate2FA: () => voi
                     toast.error("Invalid 2FA code", {
                         duration: 3000,
                         position: "bottom-center",
-                        icon: "🚫",
-                          style: { backgroundColor: "#790000", color: "#fff" },
+                          style: toastStyles.error,
                       });
                     setIsLoading(false);
                     return;
@@ -76,8 +76,7 @@ export default function TwoFAModal({ onActivate2FA }: { onActivate2FA: () => voi
                 toast.error("Error submitting 2FA code", {
                     duration: 3000,
                     position: "bottom-center",
-                    icon: "🚫",
-                      style: { backgroundColor: "#790000", color: "#fff" },
+                      style: toastStyles.error,
                   });
                 setIsLoading(false);
                 return;
@@ -86,8 +85,7 @@ export default function TwoFAModal({ onActivate2FA }: { onActivate2FA: () => voi
             toast.success("2FA enabled successfully", {
                 duration: 3000,
                 position: "bottom-center",
-                icon: "✅",
-                  style: { backgroundColor: "#007900", color: "#fff" },
+                  style: toastStyles.success,
                 });
 
             setTimeout(() => {
@@ -99,8 +97,7 @@ export default function TwoFAModal({ onActivate2FA }: { onActivate2FA: () => voi
             toast.error("Error submitting 2FA code", {
                 duration: 3000,
                 position: "bottom-center",
-                icon: "🚫",
-                  style: { backgroundColor: "#790000", color: "#fff" },
+                  style: toastStyles.error,
               });
               setIsLoading(false);
         }
@@ -109,7 +106,7 @@ export default function TwoFAModal({ onActivate2FA }: { onActivate2FA: () => voi
     return (
         <AlertDialog open={isOpen} onOpenChange={() => { setIsOpen(true); reset(); }}>
             <AlertDialogTrigger asChild>
-                <Button className="text-zinc-950 bg-zinc-200 hover:bg-zinc-200/60 cursor-pointer w-24">enable</Button>
+                <Button className="cursor-pointer w-24">enable</Button>
             </AlertDialogTrigger>
             <AlertDialogContent className="bg-zinc-900 border-zinc-500 w-[300px] flex flex-col gap-4 justify-center">
                 <AlertDialogHeader className="flex flex-row justify-between items-start">

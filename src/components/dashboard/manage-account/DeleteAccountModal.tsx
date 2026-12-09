@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import { useState } from "react";
 import {
   AlertDialog,
@@ -10,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import toast from "react-hot-toast";
-import BorderGlow from "@/components/BorderGlow";
 
 export default function DeleteAccountModal() {
   const [consent, setConsent] = useState(false);
@@ -37,8 +37,7 @@ export default function DeleteAccountModal() {
           toast.error("You need to be logged in to delete your account.", {
             duration: 10000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           localStorage.removeItem("token");
           localStorage.removeItem("userPlan");
@@ -50,8 +49,7 @@ export default function DeleteAccountModal() {
         toast.error("Failed to delete account. Please try again later.", {
           duration: 10000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsLoading(false);
         return;
@@ -59,8 +57,7 @@ export default function DeleteAccountModal() {
       toast.success("Account deleted successfully", {
         duration: 5000,
         position: "bottom-center",
-        icon: "😭",
-        style: { backgroundColor: "#005181", color: "#fff" },
+        style: toastStyles.info,
       });
       localStorage.removeItem("token");
       localStorage.removeItem("userPlan");
@@ -71,8 +68,7 @@ export default function DeleteAccountModal() {
       toast.error("Failed to delete account. Please try again later.", {
         duration: 10000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
       return;
@@ -89,18 +85,7 @@ export default function DeleteAccountModal() {
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="bg-transparent border-none p-0 rounded-xl md:w-fit w-[300px] justify-center">
-        <BorderGlow
-          edgeSensitivity={30}
-          glowColor="0 255 0"
-          borderRadius={16}
-          glowRadius={12}
-          glowIntensity={2}
-          coneSpread={15}
-          animated={true}
-          colors={["#c40000"]}
-          backgroundColor="#18181b"
-          className=" m-auto w-fit p-6"
-        >
+        <div className="panel m-auto w-fit p-6">
           <AlertDialogTitle>Are you sure?</AlertDialogTitle>
           <AlertDialogDescription>
             This action cannot be undone. This will{" "}
@@ -137,7 +122,7 @@ export default function DeleteAccountModal() {
               </Button>
             </AlertDialogCancel>
           </div>
-        </BorderGlow>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   );

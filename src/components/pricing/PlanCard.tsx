@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import { ArrowRight, Check, Loader, X } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -30,16 +31,14 @@ export function PlanCard() {
                     toast.error(error, {
                         duration: 5000,
                         position: "bottom-center",
-                        icon: "🚫",
-                        style: { backgroundColor: "#790000", color: "#fff" },
+                        style: toastStyles.error,
                       });
                 } else {
                     setLoading(false);
                     toast.error("An error occurred while trying to get started. Please try again later.", {
                         duration: 5000,
                         position: "bottom-center",
-                        icon: "🚫",
-                        style: { backgroundColor: "#790000", color: "#fff" },
+                        style: toastStyles.error,
                       });
                 }
             } else {
@@ -51,15 +50,14 @@ export function PlanCard() {
             toast.error("An error occurred while trying to get started. Please try again later.", {
                 duration: 5000,
                 position: "bottom-center",
-                icon: "🚫",
-                style: { backgroundColor: "#790000", color: "#fff" },
+                style: toastStyles.error,
               });
         }
     }
 
     return (
         <div className="flex flex-col md:flex-row gap-2 p-4 rounded-xl">
-            <div className="flex flex-col w-[300px] gap-2 items-center justify-between bg-zinc-950/40 p-4 rounded-lg">
+            <div data-slot="card" className="flex flex-col w-[300px] gap-2 items-center justify-between bg-zinc-900 p-5 rounded-3xl">
                 <span className="text-zinc-200 font-bold text-2xl">free plan</span>
                 <div className="flex flex-col gap-2 w-full">
                     <span className="text-zinc-200 text-sm">plan features:</span>
@@ -169,14 +167,14 @@ export function PlanCard() {
                         </div>
                         <Button 
                             onClick={() => window.location.href = '/register'}
-                            className="cursor-pointer bg-lime-500/60 hover:bg-lime-700/60 text-zinc-200 font-bold text-sm w-full"
+                            className="cursor-pointer bg-lime-500 hover:bg-lime-400 text-zinc-950 font-bold text-sm w-full"
                         >
                             create an account
                         </Button>
                     </div>
                 </div>
             </div>
-            <div className="flex flex-col w-[300px] gap-2 items-center justify-between bg-lime-800 p-4 rounded-lg">
+            <div data-slot="card" className="flex flex-col w-[300px] gap-2 items-center justify-between bg-lime-900 p-5 rounded-3xl">
                 <span className="text-zinc-200 font-bold text-2xl">pro plan</span>
                 <div className="flex flex-col gap-2 w-full">
                     <span className="text-zinc-200 text-sm">plan features:</span>
@@ -281,7 +279,7 @@ export function PlanCard() {
                         <Button 
                             onClick={() => handleGetStarted()}
                             disabled={loading}
-                            className="cursor-pointer bg-zinc-200 hover:bg-zinc-300 text-zinc-900 font-bold text-sm w-full"
+                            className="cursor-pointer font-bold text-sm w-full"
                         >
                             {loading ? (<Loader className="w-4 h-4 mx-auto animate-spin" />) : "get started"}</Button>
                     </div>

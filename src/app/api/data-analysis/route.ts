@@ -207,12 +207,12 @@ export async function POST(req: Request) {
         }
 
         const browserColors = [
-            "oklch(80.8% 0.233 130.85)",
-            "oklch(76.8% 0.233 130.85)",
-            "oklch(72.8% 0.233 130.85)",
-            "oklch(68.8% 0.233 130.85)",
-            "oklch(58.8% 0.233 130.85)",
-            "oklch(48.8% 0.233 130.85)",
+            "oklch(93% 0.12 130.85)",
+            "oklch(77% 0.23 130.85)",
+            "oklch(62% 0.17 130.85)",
+            "oklch(49% 0.12 130.85)",
+            "oklch(71% 0.02 130.85)",
+            "oklch(45% 0.02 130.85)",
         ];
 
         const browserChart = Object.entries(browserChartMap).map(([browser, uses], idx) => ({
@@ -235,10 +235,10 @@ export async function POST(req: Request) {
         }
 
         const OsColors = [
-            "oklch(80.8% 0.233 130.85)",
-            "oklch(76.8% 0.233 130.85)",
-            "oklch(72.8% 0.233 130.85)",
-            "oklch(68.8% 0.233 130.85)",
+            "oklch(93% 0.12 130.85)",
+            "oklch(77% 0.23 130.85)",
+            "oklch(62% 0.17 130.85)",
+            "oklch(49% 0.12 130.85)",
         ];
 
         const osChart = Object.entries(OsChartMap).map(([Os, uses], idx) => ({

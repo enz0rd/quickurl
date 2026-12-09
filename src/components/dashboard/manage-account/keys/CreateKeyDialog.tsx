@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -15,7 +16,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import toast from "react-hot-toast";
-import BorderGlow from "@/components/BorderGlow";
 
 const formSchema = z.object({
   name: z
@@ -50,8 +50,7 @@ export default function CreateKeyDialog() {
       toast.error(errors.name.message || "Please enter a valid app name", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     } else {
       toast.error(
@@ -59,8 +58,7 @@ export default function CreateKeyDialog() {
         {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         }
       );
     }
@@ -88,8 +86,7 @@ export default function CreateKeyDialog() {
           {
             duration: 10000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           }
         );
         return;
@@ -98,8 +95,7 @@ export default function CreateKeyDialog() {
       toast.success("Api key created successfully", {
         duration: 5000,
         position: "bottom-center",
-        icon: "✅",
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
 
       return setTimeout(() => window.location.reload(), 2000);
@@ -108,8 +104,7 @@ export default function CreateKeyDialog() {
       toast.error("Error creating api key, please try again later", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
     }
@@ -120,24 +115,13 @@ export default function CreateKeyDialog() {
       <AlertDialogTrigger asChild>
         <Button
           variant="outline"
-          className="w-full bg-lime-500 text-zinc-900 border-lime-400 hover:bg-lime-500/80 cursor-pointer"
+          className="w-[300px] md:w-[500px] bg-lime-500 text-zinc-900 border-lime-400 hover:bg-lime-500/80 cursor-pointer"
         >
           api key <Plus className="ml-2 h-4 w-4" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="bg-transparent border-none p-0 rounded-xl justify-center">
-        <BorderGlow
-          edgeSensitivity={30}
-          glowColor="174 190 0"
-          borderRadius={16}
-          glowRadius={12}
-          glowIntensity={2}
-          coneSpread={15}
-          animated={true}
-          colors={["#7ccf00"]}
-          backgroundColor="#18181b"
-          className=" m-auto p-6 w-[300px] sm:w-400px"
-        >
+        <div className="panel m-auto p-6 w-[300px] sm:w-400px">
           <AlertDialogHeader className="flex flex-row justify-between">
             <div className="flex flex-col gap-2">
               <AlertDialogTitle className="font-semibold">
@@ -206,7 +190,7 @@ export default function CreateKeyDialog() {
               </div>
             </AlertDialogFooter>
           </form>
-        </BorderGlow>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   );

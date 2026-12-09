@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import React, { useEffect, useState } from "react";
 import {
   Table,
@@ -133,8 +134,7 @@ export default function LinkList() {
           toast.error("Failed to fetch links. Please try again later.", {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           return;
         }
@@ -153,8 +153,7 @@ export default function LinkList() {
         toast.error("Failed to fetch links. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
       } finally {
         setLoading(false);
@@ -187,8 +186,7 @@ export default function LinkList() {
         toast.error("Failed to fetch links. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -236,8 +234,7 @@ export default function LinkList() {
         toast.error("Failed to search links. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -255,8 +252,7 @@ export default function LinkList() {
       toast.error("Failed to search links. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
 
       setLoading(false);
@@ -273,6 +269,7 @@ export default function LinkList() {
           <Input
             type="text"
             placeholder="Search links..."
+            aria-label="Search links"
             {...register("search")}
             className="bg-zinc-950 text-zinc-300"
             disabled={loading}
@@ -304,7 +301,7 @@ export default function LinkList() {
       </div>
       <Table className="bg-zinc-950 overflow-hidden rounded-lg w-full">
         <TableCaption className="text-zinc-400">
-          a list of your shortened links, click to edit
+          {paginationData.list.length > 0 && "a list of your shortened links, click to edit"}
         </TableCaption>
         <TableHeader className="bg-zinc-800/80">
           <TableRow>
@@ -312,7 +309,7 @@ export default function LinkList() {
               slug
             </TableHead>
             <TableHead className="text-zinc-300 sm:w-[60%] text-center sm:hidden flex flex-row items-center justify-center w-full">
-              <span>slug | group | original url |</span> {permissions.export ? (
+              <span className="mr-2">your links</span> {permissions.export ? (
                 <ExportLinksButton />
               ) : (
                 <Tooltip>

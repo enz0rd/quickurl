@@ -1,4 +1,4 @@
-import BorderGlow from "@/components/BorderGlow";
+import { toastStyles } from "@/lib/toastStyles";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -50,8 +50,7 @@ export default function KeyDeletionButton({
           {
             duration: 10000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           }
         );
         return;
@@ -60,8 +59,7 @@ export default function KeyDeletionButton({
       toast.success("Api key deleted successfully", {
         duration: 5000,
         position: "bottom-center",
-        icon: "✅",
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
 
       return setTimeout(() => window.location.reload(), 2000);
@@ -70,8 +68,7 @@ export default function KeyDeletionButton({
       toast.error("Error deleting api key, please try again later", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
       return;
@@ -92,18 +89,7 @@ export default function KeyDeletionButton({
         )}
       </AlertDialogTrigger>
       <AlertDialogContent className="bg-transparent border-none p-0 rounded-xl md:w-fit w-[300px] justify-center">
-        <BorderGlow
-          edgeSensitivity={30}
-          glowColor="174 190 0"
-          borderRadius={16}
-          glowRadius={12}
-          glowIntensity={2}
-          coneSpread={15}
-          animated={true}
-          colors={["#7ccf00"]}
-          backgroundColor="#18181b"
-          className=" m-auto w-fit p-6"
-        >
+        <div className="panel m-auto w-fit p-6">
           <AlertDialogHeader className="flex flex-row justify-between">
             <div className="flex flex-col gap-2">
               <AlertDialogTitle className="font-semibold">
@@ -123,7 +109,7 @@ export default function KeyDeletionButton({
             <AlertDialogCancel asChild>
               <Button
                 variant={"outline"}
-                className="cursor-pointer md:w-24 border-zinc-500 hover:border-zinc-300 hover:text-zinc-700 text-zinc-500"
+                className="cursor-pointer md:w-24 border-zinc-500 hover:border-zinc-300 hover:text-zinc-200 text-zinc-400"
               >
                 Cancel
               </Button>
@@ -137,7 +123,7 @@ export default function KeyDeletionButton({
               {isLoading ? <Loader className="h-4 w-4 animate-spin" /> : "Delete"}
             </Button>
           </AlertDialogFooter>
-        </BorderGlow>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   );

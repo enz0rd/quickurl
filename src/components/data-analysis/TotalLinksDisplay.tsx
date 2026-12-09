@@ -1,4 +1,3 @@
-import { motion } from "framer-motion"
 import { Link2, LoaderCircle, LockIcon } from "lucide-react"
 import React from "react"
 
@@ -42,14 +41,11 @@ export default function TotalLinksDisplay({
         className="text-lime-500 bg-lime-800 p-1 aspect-square rounded-lg"
         size={32}
       />
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+      <div
         className="flex flex-col">
         <NumberFlow className="text-7xl text-zinc-50" value={totalLinks} />
         <span className="text-xs text-zinc-300">links on total</span>
-      </motion.div>
+      </div>
     </div>
   ) : (
     <div
@@ -61,10 +57,7 @@ export default function TotalLinksDisplay({
         className="text-zinc-500 bg-zinc-800 p-1 aspect-square rounded-lg"
         size={32}
       />
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+      <div
         className="flex flex-col">
         <span className="text-xs text-zinc-300">Pro plan needed</span>
         <a
@@ -76,7 +69,7 @@ export default function TotalLinksDisplay({
           rel="noopener noreferrer">
           upgrade now
         </a>
-      </motion.div>
+      </div>
     </div>
   )
 }

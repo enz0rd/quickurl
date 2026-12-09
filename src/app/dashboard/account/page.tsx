@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import Header from "@/app/header";
 import ChangeEmailModal from "@/components/dashboard/manage-account/ChangeEmailModal";
 import DeleteAccountModal from "@/components/dashboard/manage-account/DeleteAccountModal";
@@ -24,7 +25,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import Link from "next/link";
-import { motion } from "framer-motion";
 
 type Permissions = {
   allowEdit: boolean;
@@ -52,8 +52,7 @@ export default function Page() {
       toast.error("You need to be logged in to access this page.", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
       setTimeout(() => {
@@ -76,8 +75,7 @@ export default function Page() {
         toast.error("You need to be logged in to access this page.", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsLoading(false);
         setTimeout(() => {
@@ -88,8 +86,7 @@ export default function Page() {
       toast.error("Failed to fetch user data. Please try again later.", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
       return;
@@ -115,8 +112,7 @@ export default function Page() {
         toast.error("You need to be logged in to disable 2FA.", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsLoading(false);
         setTimeout(() => {
@@ -136,8 +132,7 @@ export default function Page() {
           toast.error("You need to be logged in to disable 2FA.", {
             duration: 3000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setIsLoading(false);
           setTimeout(() => {
@@ -148,8 +143,7 @@ export default function Page() {
         toast.error("Failed to disable 2FA. Please try again later.", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsLoading(false);
         return;
@@ -162,35 +156,26 @@ export default function Page() {
   };
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <div className="flex flex-col gap-2 items-center m-auto">
-          <motion.h1 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+          <h1
             className="text-4xl font-bold"
           >
             account
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-gray-500 text-md mx-2 text-wrap"
+          </h1>
+          <p
+            className="text-zinc-400 text-md mx-2 text-wrap"
           >
             manage your account
-          </motion.p>
+          </p>
           <div className="flex flex-col gap-2 mt-5 w-full justify-center max-w-2xl">
             {isLoading ? (
               <Loader className="h-10 w-10 animate-spin mx-auto" />
             ) : (
               <>
-                <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.1 }}
+                <div
                 className="flex flex-row w-[300px] justify-between">
                   <span className="text-white text-md font-bold flex flex-row gap-2 items-center">
                     <Code2Icon size={18} /> api keys
@@ -204,11 +189,8 @@ export default function Page() {
                   >
                     manage
                   </Button>
-                </motion.div>
-                <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
+                </div>
+                <div
                 className="flex flex-row w-[300px] justify-between">
                   <span className="text-white text-md font-bold flex flex-row gap-2 items-center">
                     <LockIcon size={18} /> 2FA
@@ -229,21 +211,15 @@ export default function Page() {
                   ) : (
                     <TwoFAModal onActivate2FA={() => setTwoFA(true)} />
                   )}
-                </motion.div>
-                <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.3 }}
+                </div>
+                <div
                 className="flex flex-row w-[300px] justify-between">
                   <span className="text-white text-md font-bold flex flex-row gap-2 items-center">
                     <Mail size={18} /> change email
                   </span>
                   <ChangeEmailModal actualEmail={email} />
-                </motion.div>
-                <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.4 }}
+                </div>
+                <div
                 className="flex flex-row w-[300px] justify-between">
                   <span className="text-white text-md font-bold flex flex-row gap-2 items-center">
                     <Import size={18} /> import links
@@ -281,17 +257,14 @@ export default function Page() {
                       </TooltipContent>
                     </Tooltip>
                   )}
-                </motion.div>
-                <motion.div 
-                initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.5 }}
+                </div>
+                <div
                 className="flex flex-row w-[300px] justify-between">
                   <span className="text-white text-md font-bold flex flex-row gap-2 items-center">
                     <Trash2 size={18} /> delete account
                   </span>
                   <DeleteAccountModal />
-                </motion.div>
+                </div>
               </>
             )}
           </div>

@@ -6,9 +6,9 @@ export default function ApiLink({ path, protocol, children }: { path: string; pr
     const [open, setOpen] = useState(false);
     
     return (
-        <Collapsible open={open} onOpenChange={setOpen}>
+        <Collapsible open={open} onOpenChange={setOpen} className="w-full max-w-[800px]">
             <CollapsibleTrigger asChild>
-                <div className={`flex justify-between px-3 py-2 rounded-lg bg-zinc-900/60 items-center cursor-pointer w-[300px] md:w-[400px] lg:w-[800px] ${open ? "rounded-b-none" : ""}`}>
+                <button type="button" className={`flex justify-between px-4 py-3 rounded-2xl bg-zinc-900/60 items-center cursor-pointer w-full ${open ? "rounded-b-none" : ""}`}>
                     <span className="text-sm font-semibold">{path}</span>
                     {protocol === "GET" ?
                             <code className="px-2 py-1 border-2 border-green-600 rounded-lg bg-green-700/60">GET</code>
@@ -21,9 +21,9 @@ export default function ApiLink({ path, protocol, children }: { path: string; pr
                         :
                             <code className="px-2 py-1 border-2 border-zinc-600 rounded-lg bg-zinc-700/60">UNKNOWN</code>
                     }
-                </div>
+                </button>
             </CollapsibleTrigger>
-            <CollapsibleContent className="bg-zinc-800/60 flex flex-col transition 2s p-4 rounded-b-lg w-[300px] md:w-[400px] lg:w-[800px]">{children}</CollapsibleContent>
+            <CollapsibleContent className="bg-zinc-800/60 flex flex-col transition 2s p-4 rounded-b-2xl w-full overflow-x-auto">{children}</CollapsibleContent>
         </Collapsible>
     );
 };

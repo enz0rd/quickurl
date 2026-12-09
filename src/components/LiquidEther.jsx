@@ -35,6 +35,11 @@ export default function LiquidEther({
   useEffect(() => {
     if (!mountRef.current) return;
 
+    // O fundo é só decorativo: sem WebGL (aceleração de hardware desligada), não renderiza.
+    const probe = document.createElement('canvas').getContext('webgl2');
+    if (!probe) return;
+    probe.getExtension('WEBGL_lose_context')?.loseContext();
+
     function makePaletteTexture(stops) {
       let arr;
       if (Array.isArray(stops) && stops.length > 0) {
