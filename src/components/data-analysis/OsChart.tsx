@@ -51,7 +51,7 @@ export function OsChart({ os = ["all"], data = [] }: { os: string[], data: OsDat
                         return (
                             <div key={os} className="flex flex-row gap-1 items-center">
                                 <div className="h-2 w-3 rounded" style={{ backgroundColor: osData ? osData.fill : '' }} />
-                                <span className="text-sm text-zinc-500">{os}</span>
+                                <span className="text-sm text-zinc-400">{os}</span>
                             </div>
                         );
                     })}

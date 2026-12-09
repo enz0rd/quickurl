@@ -1,4 +1,5 @@
 "use client"
+import { toastStyles } from "@/lib/toastStyles";
 import FooterInfo from "@/components/FooterInfo";
 import Header from "@/app/header";
 import { useState } from "react";
@@ -52,8 +53,7 @@ export default function Page() {
                     toast.success("Email changed successfully! Redirecting to login.", {
                         duration: 5000,
                         position: "bottom-center",
-                        icon: "🚀",
-                        style: { backgroundColor: "#005f08", color: "#fff" },
+                        style: toastStyles.success,
                     });
                     localStorage.removeItem("token");
                     localStorage.removeItem("userPlan");
@@ -63,8 +63,7 @@ export default function Page() {
                         toast.error("Invalid password. Please try again.", {
                             duration: 5000,
                             position: "bottom-center",
-                            icon: "🚫",
-                            style: { backgroundColor: "#790000", color: "#fff" },
+                            style: toastStyles.error,
                         });
                         setLoading(false);
                         setIsSubmitting(false);
@@ -75,8 +74,7 @@ export default function Page() {
                     toast.error("Failed to change email. Please try again later.", {
                         duration: 5000,
                         position: "bottom-center",
-                        icon: "🚫",
-                        style: { backgroundColor: "#790000", color: "#fff" },
+                        style: toastStyles.error,
                     });
                     console.error("Failed to validate subscription:", result.error);
                     return;
@@ -85,8 +83,7 @@ export default function Page() {
                 toast.error("Failed to change email. Please try again later.", {
                     duration: 5000,
                     position: "bottom-center",
-                    icon: "🚫",
-                    style: { backgroundColor: "#790000", color: "#fff" },
+                    style: toastStyles.error,
                 });
                 return;
             }
@@ -95,8 +92,7 @@ export default function Page() {
             toast.error("Failed to change email. Please try again later.", {
                 duration: 5000,
                 position: "bottom-center",
-                icon: "🚫",
-                style: { backgroundColor: "#790000", color: "#fff" },
+                style: toastStyles.error,
             });
             setLoading(false);
             return;
@@ -104,7 +100,7 @@ export default function Page() {
     }
 
     return (
-        <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+        <div className="page-shell">
             <Header />
             <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
                 <div className="flex flex-col gap-2 items-center m-auto">
@@ -113,7 +109,7 @@ export default function Page() {
                             <h1 className="text-4xl font-bold text-center">
                                 {loading ? (<div className="flex gap-3 items-center"><Loader className="w-12 h-12 animate-spin my-auto" /><span className="my-auto">confirming email</span></div>) : "email changed successfully"}
                             </h1>
-                            <p className="text-gray-500 text-md mx-2 text-wrap text-center">
+                            <p className="text-zinc-400 text-md mx-2 text-wrap text-center">
                                 {loading ?
                                     "Please wait while we validate your new email..." :
                                     "Your email has been successfully changed! You will be redirected to the login page shortly."
@@ -123,7 +119,7 @@ export default function Page() {
                     ) : (
                         <form onSubmit={handleSubmit(handleEmailConfirm)} className="flex flex-col gap-2 justify-center items-center w-[300px]">
                             <h1 className="text-2xl font-bold text-center">just one more step</h1>
-                            <p className="text-gray-500 text-sm mx-2 text-wrap text-center mt-2">
+                            <p className="text-zinc-400 text-sm mx-2 text-wrap text-center mt-2">
                                 Please confirm your password to change your email address.
                             </p>
 

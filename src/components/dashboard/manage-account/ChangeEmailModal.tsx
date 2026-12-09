@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import { Loader, X } from "lucide-react";
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
@@ -45,8 +46,7 @@ export default function ChangeEmailModal({ actualEmail }: { actualEmail: string 
       toast.error("Please enter a different email", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       return;
     }
@@ -70,8 +70,7 @@ export default function ChangeEmailModal({ actualEmail }: { actualEmail: string 
           toast.error("You need to be logged in to change your email.", {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           })
           localStorage.removeItem("token");
           localStorage.removeItem("userPlan");
@@ -82,16 +81,14 @@ export default function ChangeEmailModal({ actualEmail }: { actualEmail: string 
         toast.error("Failed to change email. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         })
       }
       const result = await res.json();
       toast.success(result.message || "Email change request sent. Please check your inbox to confirm.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "📧", 
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
       setIsLoading(false);
     } catch (error) {
@@ -99,8 +96,7 @@ export default function ChangeEmailModal({ actualEmail }: { actualEmail: string 
       toast.error("Failed to change email. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setIsLoading(false);
       return;
@@ -110,7 +106,7 @@ export default function ChangeEmailModal({ actualEmail }: { actualEmail: string 
   return (
     <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
       <AlertDialogTrigger asChild>
-        <Button className="bg-zinc-200 hover:bg-zinc-200/60 text-zinc-900 cursor-pointer w-24">
+        <Button className="cursor-pointer w-24">
           change
         </Button>
       </AlertDialogTrigger>

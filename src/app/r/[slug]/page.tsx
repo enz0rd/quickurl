@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import { Logo } from "@/components/Logo";
 import { Loader, Lock } from "lucide-react";
 import React, { useEffect, useState } from "react";
@@ -16,8 +17,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import BorderGlow from "@/components/BorderGlow";
 
 const formSchema = z.object({
   password: z.string().min(1, "Password is required"),
@@ -76,8 +75,7 @@ export default function Page() {
           toast.error("Shortened link not found", {
             duration: 10000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           return;
         }
@@ -85,8 +83,7 @@ export default function Page() {
           toast.error("Missing slug", {
             duration: 10000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
         }
         if (req.status == 403) {
@@ -95,8 +92,7 @@ export default function Page() {
           toast.error(body.error, {
             duration: 10000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setTimeout(() => {
             window.location.href = "/";
@@ -107,8 +103,7 @@ export default function Page() {
         toast.error("Something went wrong, please try again later", {
           duration: 10000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
       } else {
         const response = await req.json();
@@ -171,8 +166,7 @@ export default function Page() {
         toast.error("Invalid password", {
           duration: 10000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -181,8 +175,7 @@ export default function Page() {
         toast.error("Shortened link not found", {
           duration: 10000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -191,8 +184,7 @@ export default function Page() {
         toast.error("Missing slug", {
           duration: 10000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
       }
       if (req.status == 403) {
@@ -202,8 +194,7 @@ export default function Page() {
         toast.error(body.error, {
           duration: 10000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setTimeout(() => {
           window.location.href = "/";
@@ -215,8 +206,7 @@ export default function Page() {
       toast.error("Something went wrong, please try again later", {
         duration: 10000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     } else {
       const response = await req.json();
@@ -227,49 +217,30 @@ export default function Page() {
 
   return (
     <>
-      <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+      <div className="page-shell">
         <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
           <div className="flex flex-col gap-2 items-center">
-            <motion.a
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+            <a
               href={"/"}
               className="flex flex-row gap-3 items-center "
             >
               <Logo size={24} />
               <h1 className="text-md font-bold my-auto">quickurl</h1>
-            </motion.a>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+            </a>
+            <div
               className="flex flex-row gap-3 items-center "
             >
               <Loader className="h-10 w-10 animate-spin my-auto" />
               <h1 className="text-4xl font-bold my-auto">redirecting</h1>
-            </motion.div>
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="text-gray-500 text-md mx-2 text-wrap"
+            </div>
+            <p
+              className="text-zinc-400 text-md mx-2 text-wrap"
             >
               please wait till we redirect you
-            </motion.p>
+            </p>
             <AlertDialog open={hasPassword}>
               <AlertDialogContent className="max-w-[300px] bg-zinc-900 rounded-xl border-none p-0">
-                <BorderGlow
-                  edgeSensitivity={30}
-                  glowColor="174 190 0"
-                  borderRadius={16}
-                  glowRadius={12}
-                  glowIntensity={2}
-                  coneSpread={15}
-                  animated={true}
-                  colors={["#7ccf00"]}
-                  backgroundColor="#18181b"
-                >
+                <div className="panel">
                   <div className="p-6">
                     <AlertDialogTitle>This link is protected</AlertDialogTitle>
                     <AlertDialogDescription className="text-zinc-400">
@@ -292,7 +263,7 @@ export default function Page() {
                         type="password"
                         placeholder="Enter password"
                         {...register("password")}
-                        className="border-zinc-600 bg-zinc-950/60"
+                        className="min-w-0"
                       />
                       <Button
                         disabled={isLoading}
@@ -307,7 +278,7 @@ export default function Page() {
                       </Button>
                     </form>
                   </div>
-                </BorderGlow>
+                </div>
               </AlertDialogContent>
             </AlertDialog>
             <Toaster />

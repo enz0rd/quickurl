@@ -1,10 +1,10 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import FooterInfo from "@/components/FooterInfo";
 import Header from "@/app/header";
 import { useEffect, useState } from "react";
 import { Loader } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
-import { motion } from "framer-motion";
 
 export default function Page() {
   const [loading, setLoading] = useState(false);
@@ -28,8 +28,7 @@ export default function Page() {
           {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           },
         );
         setLoading(false);
@@ -56,8 +55,7 @@ export default function Page() {
           toast.success("Subscription validated successfully!", {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚀",
-            style: { backgroundColor: "#005f08", color: "#fff" },
+            style: toastStyles.success,
           });
 
           setTimeout(() => (window.location.href = "/dashboard"), 3000);
@@ -67,8 +65,7 @@ export default function Page() {
             {
               duration: 5000,
               position: "bottom-center",
-              icon: "🚫",
-              style: { backgroundColor: "#790000", color: "#fff" },
+              style: toastStyles.error,
             },
           );
           console.error(
@@ -82,8 +79,7 @@ export default function Page() {
           {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           },
         );
       }
@@ -92,20 +88,16 @@ export default function Page() {
       toast.error("Failed to validate subscription. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setLoading(false);
     }
   };
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
-      <motion.main
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 1 }}
+      <main
         className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start"
       >
         <div className="flex flex-col gap-2 items-center m-auto">
@@ -119,14 +111,14 @@ export default function Page() {
               "thank you for your subscription"
             )}
           </h1>
-          <p className="text-gray-500 text-md mx-2 text-wrap text-center">
+          <p className="text-zinc-400 text-md mx-2 text-wrap text-center">
             {loading
               ? "Please wait while we validate your subscription..."
               : "now you can use all of the features of quickurl"}
           </p>
         </div>
         <Toaster />
-      </motion.main>
+      </main>
       <FooterInfo />
     </div>
   );

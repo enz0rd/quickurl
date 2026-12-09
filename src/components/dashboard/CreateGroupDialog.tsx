@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import { Loader, Plus, X } from "lucide-react";
 import {
   AlertDialog,
@@ -17,7 +18,6 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import BorderGlow from "../BorderGlow";
 
 const formSchema = z.object({
   name: z
@@ -62,8 +62,7 @@ export default function CreateGroupDialog() {
         toast.error("You need to be logged in to create a group.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setTimeout(() => {
           window.location.href = "/login";
@@ -87,8 +86,7 @@ export default function CreateGroupDialog() {
           toast.error("You need to be logged in to create a group.", {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setTimeout(() => {
             window.location.href = "/login";
@@ -100,8 +98,7 @@ export default function CreateGroupDialog() {
           {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           },
         );
         setLoading(false);
@@ -111,8 +108,7 @@ export default function CreateGroupDialog() {
       toast.success("Group created successfully!", {
         duration: 5000,
         position: "bottom-center",
-        icon: "✅",
-        style: { backgroundColor: "#007500", color: "#fff" },
+        style: toastStyles.success,
       });
 
       window.location.reload();
@@ -125,8 +121,7 @@ export default function CreateGroupDialog() {
       toast.error("Failed to create group. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setLoading(false);
       return;
@@ -150,18 +145,7 @@ export default function CreateGroupDialog() {
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className="bg-transparent border-none p-0 rounded-xl md:w-fit w-[300px] justify-center">
-        <BorderGlow
-          edgeSensitivity={30}
-          glowColor="174 190 0"
-          borderRadius={16}
-          glowRadius={12}
-          glowIntensity={2}
-          coneSpread={15}
-          animated={true}
-          colors={["#7ccf00"]}
-          backgroundColor="#18181b"
-          className=" m-auto w-fit p-6"
-        >
+        <div className="panel m-auto w-fit p-6">
           <AlertDialogHeader className="flex flex-row justify-between">
             <div className="flex flex-col gap-2 justify-start items-start">
               <AlertDialogTitle className="text-xl font-semibold">
@@ -270,7 +254,7 @@ export default function CreateGroupDialog() {
               </Button>
             </AlertDialogFooter>
           </form>
-        </BorderGlow>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   );

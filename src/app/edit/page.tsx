@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import FooterInfo from "@/components/FooterInfo";
 import React, { useEffect, useState, Suspense } from "react";
 import Header from "@/app/header";
@@ -17,7 +18,6 @@ import { CollapsibleContent } from "@radix-ui/react-collapsible";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import GroupCombobox from "@/components/GroupCombobox";
-import { motion } from "framer-motion";
 
 const linkSchema = z.object({
   slug: z.string().min(6, {
@@ -114,8 +114,7 @@ function EditPageContent() {
           toast.error(error.message, {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setTimeout(() => window.location.href = '/dashboard', 2000);
         }
@@ -124,8 +123,7 @@ function EditPageContent() {
           {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           }
         );
       } finally {
@@ -142,16 +140,14 @@ function EditPageContent() {
         {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         }
       );
     } else {
       toast.error(errors.slug.message || "Please check the slug entered", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     }
   };
@@ -218,8 +214,7 @@ function EditPageContent() {
       toast.success(result.message, {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚀",
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
 
       setTimeout(() => window.location.href = '/dashboard', 2000);
@@ -228,8 +223,7 @@ function EditPageContent() {
       toast.error(error.message || "An error occurred, please try again later", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setSubmitting(false);
     }
@@ -238,46 +232,35 @@ function EditPageContent() {
   const [uses, setUses] = useState(0);
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <div className="flex flex-col gap-2 items-center">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <h1
             className="text-4xl font-bold text-center"
           >
             edit link
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="text-gray-500 text-md mx-2 text-wrap text-center"
+          </h1>
+          <p
+            className="text-zinc-400 text-md mx-2 text-wrap text-center"
           >
             editing link with slug <b>{searchParams.get("slug")}</b>
-          </motion.p>
+          </p>
           {isFetching ? (
             <Loader className="h-6 w-6 animate-spin m-auto" />
           ) : (
             !isFetching && Object.keys(fetchLink).length === 0 ? (
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 1 }}
+              <div
                 className="flex flex-col justify-center mt-5 items-center"
               >
                 <Link2Off className="h-12 w-12 text-zinc-200" />
                 <span className="font-bold text-zinc-300 text-xl">couldn't load link</span>
                 <span className="text-zinc-500 text-md">please try again later</span>
                 <span onClick={() => window.location.href = '/dashboard'} className="flex flex-row items-center gap-2 cursor-pointer text-zinc-300 text-md mt-2"><ArrowLeft className="h-4 w-4" /> back</span>
-              </motion.div>
+              </div>
             ) : (
               <Form {...methods}>
-                <motion.form
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 1 }}
+                <form
                   onSubmit={handleSubmit(onSubmit, onError)}
                   className="flex flex-col gap-2 w-[20rem] py-2"
                 >
@@ -443,7 +426,7 @@ function EditPageContent() {
                     <span onClick={() => window.location.href = '/dashboard'} className="cursor-pointer text-md text-zinc-400">back</span>
                     <Button
                       type="submit"
-                      className="bg-zinc-200 py-2 px-3 hover:bg-zinc-400 text-zinc-900 cursor-pointer"
+                      className="py-2 px-3 cursor-pointer"
                       disabled={submitted}
                     >
                       {submitted ? (
@@ -453,7 +436,7 @@ function EditPageContent() {
                       )}
                     </Button>
                   </div>
-                </motion.form>
+                </form>
               </Form>
             )
           )}
@@ -471,7 +454,7 @@ function EditPageContent() {
 export default function Page() {
   return (
     <Suspense fallback={
-      <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+      <div className="page-shell">
         <Header />
         <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
           <div className="flex flex-col gap-2 items-center">

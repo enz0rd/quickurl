@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import FooterInfo from "@/components/FooterInfo";
 import React, { useEffect, useState, Suspense } from "react";
 import Header from "@/app/header";
@@ -28,7 +29,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { motion } from "framer-motion";
 
 const GroupSchema = z.object({
   name: z
@@ -123,8 +123,7 @@ function EditPageContent() {
           toast.error(error.message, {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setTimeout(() => (window.location.href = "/dashboard"), 2000);
         }
@@ -133,8 +132,7 @@ function EditPageContent() {
           {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           },
         );
       } finally {
@@ -149,8 +147,7 @@ function EditPageContent() {
       toast.error(errors.name.message || "Please check the name entered", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     } else if (errors.description) {
       toast.error(
@@ -158,8 +155,7 @@ function EditPageContent() {
         {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
     } else if (errors.shortName) {
@@ -168,8 +164,7 @@ function EditPageContent() {
         {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
     }
@@ -210,8 +205,7 @@ function EditPageContent() {
           {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           },
         );
       }
@@ -219,8 +213,7 @@ function EditPageContent() {
       toast.success(result.message, {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚀",
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
 
       setTimeout(() => (window.location.href = "/dashboard"), 2000);
@@ -231,8 +224,7 @@ function EditPageContent() {
         {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
       setSubmitting(false);
@@ -261,8 +253,7 @@ function EditPageContent() {
           {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           },
         );
         return;
@@ -271,8 +262,7 @@ function EditPageContent() {
       toast.success(result.message || "Link removed successfully", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#005f08", color: "#fff" },
+        style: toastStyles.success,
       });
 
       setGroupLinks(groupLinks.filter((link) => link.id !== linkId));
@@ -280,8 +270,7 @@ function EditPageContent() {
       toast.error(error.error || "An error occurred, please try again later", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
     }
   };
@@ -289,40 +278,28 @@ function EditPageContent() {
   const [uses, setUses] = useState(0);
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <div className="flex flex-col gap-2 items-center">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-4xl font-bold text-center">edit group</motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-gray-500 text-md mx-2 text-wrap text-center">
+          <h1
+            className="text-4xl font-bold text-center">edit group</h1>
+          <p
+            className="text-zinc-400 text-md mx-2 text-wrap text-center">
             editing group{" "}
             {fetchGroup.shortName && (
               <code className="text-lime-400 text-xs border-1 border-lime-400 bg-lime-800/80 rounded-lg text-center py-[.5] px-2">
                 {fetchGroup.shortName}
               </code>
             )}
-          </motion.p>
+          </p>
           {isFetching ? (
-            <motion.div
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              exit={{opacity: 0}}
+            <div
             >
               <Loader className="h-6 w-6 animate-spin m-auto" />
-            </motion.div>
+            </div>
           ) : !isFetching && Object.keys(fetchGroup).length === 0 ? (
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+            <div
               className="flex flex-col justify-center mt-5 items-center">
               <Link2Off className="h-12 w-12 text-zinc-200" />
               <span className="font-bold text-zinc-300 text-xl">
@@ -337,13 +314,10 @@ function EditPageContent() {
               >
                 <ArrowLeft className="h-4 w-4" /> back
               </span>
-            </motion.div>
+            </div>
           ) : (
             <Form {...methods}>
-              <motion.form
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+              <form
                 onSubmit={handleSubmit(onSubmit, onError)}
                 className="flex flex-col gap-2 w-[20rem] py-2"
               >
@@ -405,7 +379,7 @@ function EditPageContent() {
                   </span>
                   <Button
                     type="submit"
-                    className="bg-zinc-200 py-2 px-3 hover:bg-zinc-400 text-zinc-900 cursor-pointer"
+                    className="py-2 px-3 cursor-pointer"
                     disabled={submitted}
                   >
                     {submitted ? (
@@ -415,13 +389,10 @@ function EditPageContent() {
                     )}
                   </Button>
                 </div>
-              </motion.form>
+              </form>
             </Form>
           )}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 1 }}
+          <div
             className="flex flex-row items-center gap-2 self-start w-full"
           >
             <Table className="bg-zinc-950 overflow-hidden rounded-lg w-full">
@@ -534,7 +505,7 @@ function EditPageContent() {
                 ))}
               </TableBody>
             </Table>
-          </motion.div>
+          </div>
 
           <Toaster />
         </div>
@@ -550,7 +521,7 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+        <div className="page-shell">
           <Header />
           <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
             <div className="flex flex-col gap-2 items-center">

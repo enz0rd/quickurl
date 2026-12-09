@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: quickurl",
+  "extensions": {
+    "colorMeta": {
+      "lime": { "role": "primary", "displayName": "Lime", "tonalRamp": ["#1f2c10", "#324716", "#648a1c", "#a2da2a", "#b8f23c", "#c6f75f", "#d6fa8e", "#e8fbb9"] },
+      "ground": { "role": "neutral", "displayName": "Ground", "tonalRamp": ["#0a0b09", "#12140f", "#1c2018", "#2c3026", "#3c4134", "#7f8575", "#a8ad9f", "#f4f6f0"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home title only." }
+    },
+    "shadows": [
+      { "name": "panel-edge", "value": "inset 0 0 0 1px rgb(184 242 60 / 0.14), 0 0 36px -18px rgb(184 242 60 / 0.35)", "purpose": "Panels and cards at rest." },
+      { "name": "action-hover", "value": "0 6px 28px -4px rgb(184 242 60 / 0.55)", "purpose": "Button hover." },
+      { "name": "field-focus", "value": "0 0 28px -6px rgb(184 242 60 / 0.6)", "purpose": "Input focus." }
+    ],
+    "motion": [
+      { "name": "ease-fluid", "value": "cubic-bezier(0.7, 0, 0.2, 1)", "purpose": "Morph, sweep and underline." },
+      { "name": "ease-enter", "value": "cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Page and content entrance." }
+    ],
+    "breakpoints": [{ "name": "sm", "value": "40rem" }]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on a screen.",
+      "html": "<button class=\"ds-btn\">shorten</button>",
+      "css": ".ds-btn{background:#b8f23c;color:#0a0b09;border:0;border-radius:999px;height:2.5rem;padding:8px 20px;font-weight:700;cursor:pointer;transition:transform .25s,box-shadow .25s}.ds-btn:hover{transform:translateY(-1px);box-shadow:0 6px 28px -4px rgb(184 242 60 / .55)}.ds-btn:focus-visible{outline:2px solid #b8f23c;outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field.",
+      "html": "<input class=\"ds-input\" placeholder=\"paste your link\" aria-label=\"link\">",
+      "css": ".ds-input{background:#171a14;color:#f4f6f0;border:1px solid transparent;border-radius:999px;height:2.75rem;padding:4px 20px}.ds-input:focus-visible{outline:none;border-color:#b8f23c;box-shadow:0 0 28px -6px rgb(184 242 60 / .6)}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Dialogs and grouped content.",
+      "html": "<div class=\"ds-panel\">This link is protected</div>",
+      "css": ".ds-panel{background:#171a14;color:#f4f6f0;border-radius:1.5rem;padding:1.5rem;box-shadow:inset 0 0 0 1px rgb(184 242 60 / .14),0 0 36px -18px rgb(184 242 60 / .35)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Compressão fluida",
+    "overview": "The product takes something long and makes it short, and the interface shows that: on the home, the long link compresses into the short one inside the same field. Screens are dark, mostly empty and soft-edged, with slow lime light behind them.",
+    "keyCharacteristics": ["One lime accent on a near-black ground", "Pill-shaped fields and buttons, large rounded panels", "Ambient CSS-only light, orbiting glow and a swept page transition", "Short copy and generous space"],
+    "rules": [{ "name": "The Dark-On-Lime Rule", "body": "Anything filled with solid lime carries ground-colored text. Never white or gray, never a translucent lime fill under light text.", "section": "colors" }],
+    "dos": ["Do keep a reduced-motion rule for every animation added.", "Do build the background from CSS gradients and transforms, so it works without WebGL."],
+    "donts": ["Don't put light text on lime.", "Don't use emoji as interface icons.", "Don't open a modal the visitor did not ask for.", "Don't label the product \"beta\"."]
+  }
+}

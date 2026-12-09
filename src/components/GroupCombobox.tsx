@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import { useEffect, useState, useRef } from "react";
 import {
   Popover,
@@ -17,7 +18,6 @@ import {
 import toast from "react-hot-toast";
 import { Group } from "@/lib/schema";
 import React from "react";
-import BorderGlow from "./BorderGlow";
 
 interface GroupComboboxProps {
   onSelectValue?: (
@@ -105,8 +105,7 @@ export default function GroupCombobox({
         toast.error("Failed to fetch groups. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setIsLoggedIn(false);
         return;
@@ -120,8 +119,7 @@ export default function GroupCombobox({
       toast.error("Failed to fetch groups. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       return;
     }
@@ -143,8 +141,7 @@ export default function GroupCombobox({
         toast.error("Failed to fetch groups. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -156,8 +153,7 @@ export default function GroupCombobox({
       toast.error("Failed to fetch groups. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       return;
     }
@@ -194,18 +190,7 @@ export default function GroupCombobox({
   return (
     isLoggedIn && (
       <Popover open={open} onOpenChange={setOpen}>
-        <BorderGlow
-          edgeSensitivity={10}
-          glowColor="174 190 0"
-          borderRadius={16}
-          glowRadius={12}
-          glowIntensity={2}
-          coneSpread={15}
-          animated={true}
-          colors={["#7ccf00"]}
-          backgroundColor="#18181b"
-          className="w-full"
-        >
+        <div className="panel w-full">
           <PopoverTrigger asChild>
             <Button
               variant="outline"
@@ -249,20 +234,9 @@ export default function GroupCombobox({
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 text-lime-500" />
             </Button>
           </PopoverTrigger>
-        </BorderGlow>
+        </div>
         <PopoverContent className="bg-transparent rounded-lg border-none">
-          <BorderGlow
-            edgeSensitivity={10}
-            glowColor="174 190 0"
-            borderRadius={16}
-            glowRadius={12}
-            glowIntensity={2}
-            coneSpread={15}
-            animated={false}
-            colors={["#7ccf00"]}
-            backgroundColor="#18181b"
-            className="p-2"
-          >
+          <div className="panel p-2">
             <Command className="m-0 bg-transparent text-zinc-200">
               <CommandInput
                 placeholder="Search groups..."
@@ -316,7 +290,7 @@ export default function GroupCombobox({
                 )}
               </CommandList>
             </Command>
-          </BorderGlow>
+          </div>
         </PopoverContent>
       </Popover>
     )

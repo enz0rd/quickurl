@@ -7,7 +7,6 @@ import { ArrowLeft } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { dracula } from "react-syntax-highlighter/dist/cjs/styles/prism";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { motion } from "framer-motion";
 
 const apiLinksData = [
     {
@@ -240,41 +239,29 @@ const apiLinksData = [
 
 export default function Page() {
     return (
-        <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+        <div className="page-shell">
             <Header />
             <main className="flex flex-col gap-[32px] row-start-2 items-center justify-center sm:items-start">
                 <div className="flex flex-col gap-2 items-center mx-auto">
-                    <motion.h1 
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="text-4xl font-bold text-center">api documentation</motion.h1>
-                    <motion.p 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="text-gray-500 text-md mx-2 text-wrap text-center">
+                    <h1
+                    className="text-4xl font-bold text-center">api documentation</h1>
+                    <p
+                    className="text-zinc-400 text-md mx-2 text-wrap text-center">
                         here you can find the api documentation for quickurl
-                    </motion.p>
-                    <motion.a
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, delay: 0.4 }} 
+                    </p>
+                    <a 
                         href="https://documenter.getpostman.com/view/23741676/2sBXqFPPB7" 
                         target="_blank"
                         className="text-lime-500 text-sm font-semibold"
                         >
                             download our postman collection here
-                        </motion.a>
+                        </a>
                 </div>
-                <div className="container flex flex-col gap-2 text-wrap justify-center items-center">
+                <div className="flex w-full flex-col gap-2 text-wrap justify-center items-center">
                     {apiLinksData.map((link, i) => (
-                        <motion.div
+                        <div
                             key={i}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: i * 0.2 }}
-                            className="w-full">
+                            className="flex w-full justify-center">
                             <ApiLink key={i} path={link.path} protocol={link.protocol as "GET" | "POST" | "PATCH" | "DELETE"}>
                                 <p className="text-wrap">{link.documentation.description}</p>
                                 <span className="text-zinc-100 font-bold mt-2 text-lg">Headers</span>
@@ -315,7 +302,7 @@ export default function Page() {
                                     <ScrollBar orientation="horizontal" className="mb-2 ml-2 transition"/>
                                 </ScrollArea>
                             </ApiLink>
-                        </motion.div>
+                        </div>
                     ))}
                 </div>
             </main>

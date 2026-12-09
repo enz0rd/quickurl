@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import FooterInfo from "@/components/FooterInfo";
 import Header from "@/app/header";
 import { useState } from "react";
@@ -10,7 +11,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
 
 const formSchema = z.object({
   password: z.string().min(1, "your password is required"),
@@ -56,8 +56,7 @@ export default function Page() {
           toast.success("2FA reset successfully! Redirecting to login.", {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚀",
-            style: { backgroundColor: "#005f08", color: "#fff" },
+            style: toastStyles.success,
           });
           localStorage.removeItem("token");
           localStorage.removeItem("userPlan");
@@ -67,8 +66,7 @@ export default function Page() {
             toast.error("Invalid password. Please try again.", {
               duration: 5000,
               position: "bottom-center",
-              icon: "🚫",
-              style: { backgroundColor: "#790000", color: "#fff" },
+              style: toastStyles.error,
             });
             setLoading(false);
             setIsSubmitting(false);
@@ -79,8 +77,7 @@ export default function Page() {
           toast.error("Failed to reset 2FA. Please try again later.", {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           console.error("Failed to validate subscription:", result.error);
           return;
@@ -89,8 +86,7 @@ export default function Page() {
         toast.error("Failed to reset 2FA. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -99,8 +95,7 @@ export default function Page() {
       toast.error("Failed to reset 2FA. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       setLoading(false);
       return;
@@ -108,16 +103,13 @@ export default function Page() {
   };
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <div className="flex flex-col gap-2 items-center m-auto">
           {isSubmitting ? (
             <>
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+              <h1
                 className="text-4xl font-bold text-center"
               >
                 {loading ? (
@@ -128,41 +120,29 @@ export default function Page() {
                 ) : (
                   "2FA reset successfully"
                 )}
-              </motion.h1>
-              <motion.p 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="text-gray-500 text-md mx-2 text-wrap text-center">
+              </h1>
+              <p
+                className="text-zinc-400 text-md mx-2 text-wrap text-center">
                 {loading
                   ? "Please wait while we validate your request..."
                   : "2FA for your account has been successfully reset! You will be redirected to the login page shortly."}
-              </motion.p>
+              </p>
             </>
           ) : (
-            <motion.form
+            <form
               onSubmit={handleSubmit(handleEmailConfirm)}
               className="flex flex-col gap-2 justify-center items-center w-[300px]"
             >
-              <motion.h1 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+              <h1
                 className="text-2xl font-bold text-center">
                 just one more step
-              </motion.h1>
-              <motion.p 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="text-gray-500 text-sm mx-2 text-wrap text-center mt-2">
+              </h1>
+              <p
+                className="text-zinc-400 text-sm mx-2 text-wrap text-center mt-2">
                 Please confirm your password to reset 2FA.
-              </motion.p>
+              </p>
 
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4 }}
+              <div
                 className="flex flex-col gap-2 w-[200px] mx-auto">
                 <label
                   htmlFor="password"
@@ -181,11 +161,8 @@ export default function Page() {
                     {errors.password.message}
                   </p>
                 )}
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.6 }}
+              </div>
+              <div
             >
                 <Button
                     disabled={loading}
@@ -194,8 +171,8 @@ export default function Page() {
                 >
                     Confirm
                 </Button>
-              </motion.div>
-            </motion.form>
+              </div>
+            </form>
           )}
         </div>
         <Toaster />

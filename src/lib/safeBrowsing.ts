@@ -1,4 +1,10 @@
 export async function isURLMalicious(url:string) {
+    // Local sem chave do Safe Browsing: pula a checagem. Em produção continua obrigatória.
+    if (process.env.NODE_ENV === "development" && !process.env.SAFE_BROWSING_API_KEY) {
+        console.warn("SAFE_BROWSING_API_KEY not set, skipping malicious URL check");
+        return false;
+    }
+
     try {
 
         const apiKey = process.env.SAFE_BROWSING_API_KEY;

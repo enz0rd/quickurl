@@ -1,3 +1,4 @@
+import { toastStyles } from "@/lib/toastStyles";
 import React, { useState } from "react";
 import {
   AlertDialog,
@@ -18,7 +19,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import BorderGlow from "../BorderGlow";
 
 export default function QRCode({
   permission,
@@ -40,8 +40,7 @@ export default function QRCode({
         {
           duration: 3000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         },
       );
     }
@@ -101,18 +100,7 @@ export default function QRCode({
         </div>
       </AlertDialogTrigger>
       <AlertDialogContent className="bg-transparent border-none p-0 rounded-xl md:w-fit w-[300px] justify-center">
-        <BorderGlow
-          edgeSensitivity={30}
-          glowColor="174 190 0"
-          borderRadius={16}
-          glowRadius={12}
-          glowIntensity={2}
-          coneSpread={15}
-          animated={true}
-          colors={["#7ccf00"]}
-          backgroundColor="#18181b"
-          className=" m-auto w-fit p-6"
-        >
+        <div className="panel m-auto w-fit p-6">
           <AlertDialogHeader className="flex flex-row justify-between">
             <AlertDialogTitle className="mt-[-.5rem] mb-2">qrcode</AlertDialogTitle>
             <X
@@ -145,7 +133,7 @@ export default function QRCode({
           <div className="flex flex-col w-full mt-2 gap-2">
             <Button
               onClick={handleDownload}
-              className="bg-zinc-200 text-zinc-900 hover:bg-zinc-300 cursor-pointer"
+              className="cursor-pointer"
             >
               share <Share className="h-4 w-4" />
             </Button>
@@ -156,7 +144,7 @@ export default function QRCode({
               download png <Download className="h-4 w-4" />
             </Button>
           </div>
-        </BorderGlow>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   ) : (

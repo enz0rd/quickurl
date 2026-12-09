@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import React, { useEffect, useState } from "react";
 import {
   Table,
@@ -102,8 +103,7 @@ export default function GroupList() {
           toast.error("Failed to fetch groups. Please try again later.", {
             duration: 5000,
             position: "bottom-center",
-            icon: "🚫",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           return;
         }
@@ -116,8 +116,7 @@ export default function GroupList() {
         toast.error("Failed to fetch groups. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
       } finally {
         setLoading(false);
@@ -148,8 +147,7 @@ export default function GroupList() {
         toast.error("Failed to fetch groups. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -196,8 +194,7 @@ export default function GroupList() {
         toast.error("Failed to search groups. Please try again later.", {
           duration: 5000,
           position: "bottom-center",
-          icon: "🚫",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         return;
       }
@@ -215,8 +212,7 @@ export default function GroupList() {
       toast.error("Failed to search groups. Please try again later.", {
         duration: 5000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
 
       setLoading(false);
@@ -233,6 +229,7 @@ export default function GroupList() {
           <Input
             type="text"
             placeholder="Search groups..."
+            aria-label="Search groups"
             {...register("search")}
             className="bg-zinc-950 text-zinc-300"
             disabled={loading}

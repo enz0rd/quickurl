@@ -51,7 +51,7 @@ export function BrowserChart({ browsers = ["all"], data = [] }: { browsers: stri
                         return (
                             <div key={b} className="flex flex-row gap-1 items-center">
                                 <div className="h-2 w-3 rounded" style={{ backgroundColor: browserData ? browserData.fill : '' }} />
-                                <span className="text-sm text-zinc-500">{b}</span>
+                                <span className="text-sm text-zinc-400">{b}</span>
                             </div>
                         );
                     })}

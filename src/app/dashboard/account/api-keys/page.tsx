@@ -1,4 +1,5 @@
 "use client";
+import { toastStyles } from "@/lib/toastStyles";
 import Header from "@/app/header";
 import ApiKeyField from "@/components/dashboard/manage-account/ApiKeyField";
 import CreateKeyDialog from "@/components/dashboard/manage-account/keys/CreateKeyDialog";
@@ -22,7 +23,6 @@ import { Check, Copy, Loader, PencilIcon } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
-import { motion } from "framer-motion";
 
 type KeyData = {
   id: string;
@@ -49,8 +49,7 @@ export default function Page() {
         toast.error("You need to be logged in to access this page", {
           duration: 3000,
           position: "bottom-center",
-          icon: "🔒",
-          style: { backgroundColor: "#790000", color: "#fff" },
+          style: toastStyles.error,
         });
         setTimeout(() => (window.location.href = "/login"), 2000);
         return;
@@ -71,8 +70,7 @@ export default function Page() {
           toast.error("You need to be logged in to access this page", {
             duration: 3000,
             position: "bottom-center",
-            icon: "🔒",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           });
           setTimeout(() => (window.location.href = "/login"), 2000);
           return;
@@ -82,8 +80,7 @@ export default function Page() {
           {
             duration: 3000,
             position: "bottom-center",
-            icon: "🔒",
-            style: { backgroundColor: "#790000", color: "#fff" },
+            style: toastStyles.error,
           }
         );
         return;
@@ -98,8 +95,7 @@ export default function Page() {
       toast.error("Error fetching api keys, please try again later", {
         duration: 3000,
         position: "bottom-center",
-        icon: "🚫",
-        style: { backgroundColor: "#790000", color: "#fff" },
+        style: toastStyles.error,
       });
       return;
     }
@@ -114,34 +110,25 @@ export default function Page() {
   });
 
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
+    <div className="page-shell">
       <Header />
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <div className="flex flex-col gap-2 items-center w-full">
-          <motion.h1 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-4xl font-bold">api keys</motion.h1>
-          <motion.p 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-gray-500 text-md mx-2 text-wrap">
+          <h1
+          className="text-4xl font-bold">api keys</h1>
+          <p
+          className="text-zinc-400 text-md mx-2 text-wrap">
             manage your api keys
-          </motion.p>
+          </p>
         </div>
         {isLoading ? (
           <Loader className="h-6 w-6 m-auto animate-spin" />
         ) : (
-          <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+          <div
           >
             <Table className="bg-zinc-950 overflow-hidden rounded-lg w-[300px] md:w-[500px]">
               <TableCaption className="text-zinc-400">
-                a list of your api keys, click to edit
+                {tableData && tableData.length > 0 && "a list of your api keys, click to edit"}
               </TableCaption>
               <TableHeader>
                 <TableRow className="bg-zinc-950">
@@ -266,16 +253,13 @@ export default function Page() {
                 )}
               </TableBody>
             </Table>
-          </motion.div>
+          </div>
         )}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="w-full"
+        <div
+          className="flex w-full justify-center"
         >
           <CreateKeyDialog />
-        </motion.div>
+        </div>
         <Toaster />
       </main>
       <FooterInfo />
