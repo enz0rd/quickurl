@@ -1,31 +1,15 @@
-import jwt from "jsonwebtoken";
-import { NextResponse } from "next/server";
 import { prisma } from "./prisma";
+import { verifySessionToken } from "./session";
 
+// undefined sem header; lança se não for uma sessão válida (as rotas tentam API key no catch).
 export async function ValidateToken(req: Request) {
   const token = req.headers.get("Authorization");
+  if (!token) return;
 
-  if (!token) {
-    NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    return;
-  }
+  const session = verifySessionToken(token);
+  if (!session) throw new Error("Invalid session token");
 
-  const jwtSecret = process.env.JWT_SECRET;
-  if (!jwtSecret) {
-    console.error("ERROR VALIDATING TOKEN - JWT secret is not set");
-    NextResponse.json({ message: "Internal server error" }, { status: 500 });
-    return;
-  }
-
-  const isValid = jwt.verify(token, jwtSecret);
-
-  if (isValid) {
-    console.log("Token validation result:", isValid);
-    const decoded = jwt.decode(token);
-    return { valid: true, token: decoded, message: "Token is valid" };
-  }
-
-  NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  return { valid: true, token: session, message: "Token is valid" };
 }
 
 export async function ValidateAPIKey(apiKey: string) {
@@ -51,15 +35,10 @@ export async function ValidateAPIKey(apiKey: string) {
     if (isNaN(expiresAt)) {
       throw new Error("Invalid API key");
     }
-    console.log("pass3");
 
-    const maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
-    const now = Date.now();
-
-    if (now - expiresAt > maxAge) {
+    if (Date.now() > expiresAt) {
       throw new Error("API key expired");
     }
-    console.log("pass4");
 
     const userData = await prisma.user.findUnique({
       where: {
@@ -88,6 +67,10 @@ export async function ValidateAPIKey(apiKey: string) {
       throw new Error("Subscription not found");
     }
 
+    if (!["active", "trialing"].includes(userData.subscriptions.status)) {
+      throw new Error("Subscription is not active");
+    }
+
     if (
       userData.subscriptions.status !== planStatusDecoded ||
       userData.email !== email ||
@@ -105,6 +88,10 @@ export async function ValidateAPIKey(apiKey: string) {
 
     if (!checkKey) {
       throw new Error("Invalid API Key");
+    }
+
+    if (checkKey.expiresAt && Date.now() > checkKey.expiresAt.getTime()) {
+      throw new Error("API key expired");
     }
 
     return {

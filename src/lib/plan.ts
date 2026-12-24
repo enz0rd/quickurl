@@ -1,47 +1,21 @@
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
+import { jwtSecret } from "@/lib/session";
 import Stripe from "stripe";
 
-export async function checkUserPlan(plan: string) {
-    if (!plan) {
+// O plano vem sempre do banco, pelo usuário autenticado. O header UserPlan não é
+// confiável: o token não tem dono nem validade.
+export async function hasActivePlan(userId: string) {
+    if (!userId) {
         return false;
     }
 
-    let decodedPlan;
-    let check;
-    try {
-        const payload = jwt.verify(plan || '', process.env.JWT_SECRET || '') as { planId: string };
-        decodedPlan = atob(payload.planId);
+    const subscription = await prisma.subscription.findUnique({
+        where: { userId },
+        select: { status: true },
+    });
 
-        if (decodedPlan == "free") {
-            return false;
-        }
-        
-        check = await prisma.subscription.findUnique({
-            where: {
-                stripeSubscriptionId: decodedPlan || '',
-            },
-            select: {
-                status: true
-            }
-        });
-    } catch {
-        check = await prisma.subscription.findUnique({
-            where: {
-                userId: plan || '',
-            },
-            select: {
-                status: true
-            }
-        });
-    }
-
-
-    if (check?.status == "active" || check?.status == 'trialing') {
-        return true;
-    }
-
-    return false;
+    return subscription?.status === "active" || subscription?.status === "trialing";
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
@@ -91,13 +65,13 @@ export async function ValidateUserPlan(subscriptionId: string, userID: string) {
             },
         });
 
-        const jwtSecret = process.env.JWT_SECRET || "shhhh";
+        const secret = jwtSecret();
         const checkUserPlan = await prisma.subscription.findUnique({ where: { userId: userID } });
         let userPlan = null;
         if (checkUserPlan && (checkUserPlan.status === 'active' || checkUserPlan.status === 'trialing')) {
-            userPlan = jwt.sign({ planId: btoa(checkUserPlan.stripeSubscriptionId) }, jwtSecret);
+            userPlan = jwt.sign({ planId: btoa(checkUserPlan.stripeSubscriptionId) }, secret);
         } else {
-            userPlan = jwt.sign({ planId: btoa('free') }, jwtSecret);
+            userPlan = jwt.sign({ planId: btoa('free') }, secret);
         }
         return { userPlan, status: subscription.status };
     } catch (error) {

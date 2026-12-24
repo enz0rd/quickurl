@@ -1,13 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { ValidateAPIKey, ValidateToken } from "@/lib/auth";
-import { checkUserPlan } from "@/lib/plan";
+import { hasActivePlan } from "@/lib/plan";
 
 export async function POST(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get("type");
-    const plan = request.headers.get("UserPlan") || "";
     if (!type || !["JSON", "EXCEL", "CSV"].includes(type)) {
       return NextResponse.json(
         { error: "Invalid export type" },
@@ -53,7 +52,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userPlan = await checkUserPlan(plan);
+    const userPlan = await hasActivePlan(userId);
     if (!userPlan) {
       return NextResponse.json(
         { error: "User does not have permission to export links" },

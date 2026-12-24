@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import jwt from 'jsonwebtoken';
 import { prisma } from "@/lib/prisma";
+import { jwtSecret, verifySessionToken } from "@/lib/session";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
     apiVersion: '2025-06-30.basil',
@@ -9,20 +10,22 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 export async function POST(request: Request) {
     try {
-        const token = request.headers.get("Authorization");
-        if (!token) {
+        const session = verifySessionToken(request.headers.get("Authorization"));
+        if (!session) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
-        const payload = jwt.verify(token, process.env.JWT_SECRET as string);
-        if (!payload || typeof payload !== "object" || !payload.id) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-        const userId = payload.id;
-        const body = await request.json();
-        const { subscriptionId } = body;
+        const { subscriptionId } = await request.json().catch(() => ({}));
 
-        if (!subscriptionId) {
+        if (typeof subscriptionId !== "string" || !subscriptionId) {
             return NextResponse.json({ error: "Subscription ID is required" }, { status: 400 });
+        }
+
+        // só a assinatura do próprio usuário
+        const owned = await prisma.subscription.findFirst({
+            where: { stripeSubscriptionId: subscriptionId, userId: session.id },
+        });
+        if (!owned) {
+            return NextResponse.json({ error: "Subscription not found" }, { status: 404 });
         }
         // Cancel the subscription in Stripe
         const subscription = await stripe.subscriptions.cancel(subscriptionId, {
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
             },
         });
 
-        const userPlan = jwt.sign({ planId: btoa("free")}, process.env.JWT_SECRET as string);
+        const userPlan = jwt.sign({ planId: btoa("free")}, jwtSecret());
 
         return NextResponse.json({ success: true, userPlan }, { status: 200 });
     } catch (error) {

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { checkUserPlan } from "@/lib/plan";
+import { hasActivePlan } from "@/lib/plan";
 import { ValidateAPIKey, ValidateToken } from "@/lib/auth";
 
 export async function GET(req: Request) {
@@ -31,7 +31,7 @@ export async function GET(req: Request) {
         const { page, limit, search, groupId } = Object.fromEntries(searchParams.entries());
 
 
-        const userPlan = await checkUserPlan(req.headers.get('userPlan') || '');
+        const userPlan = await hasActivePlan(userId);
 
         let list: {
             id: string;

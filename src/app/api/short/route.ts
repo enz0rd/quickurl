@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { urlShortenerFormSchema, urlShortenerFormSchemaAPI } from "@/lib/schema";
 import { prisma } from "@/lib/prisma";
-import { userRateLimit } from "@/lib/rate-limit";
+import { clientIp, userRateLimit } from "@/lib/rate-limit";
 import { ValidateAPIKey, ValidateToken } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -79,10 +79,19 @@ export async function POST(req: Request) {
 
     let identification = '';
     if (!userId) {
-        identification = req.headers.get('x-forwarded-for') || 'unknown';
+        identification = clientIp(req);
     } else {
         identification = userId;
     }
+    // só grupos do próprio usuário
+    let group = null;
+    if (groupId) {
+        group = userId ? await prisma.shortUrlGroups.findFirst({ where: { id: String(groupId), ownerId: userId } }) : null;
+        if (!group) {
+            return NextResponse.json({ error: 'Group not found' }, { status: 404 });
+        }
+    }
+
     // verify rate limit
     const rate = await userRateLimit(identification, plan);
 
@@ -108,29 +117,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Error creating short URL' }, { status: 500 });
     }
 
-    if (groupId) {
-        const groupCheck = await prisma.shortUrlGroups.findUnique({
-            where: {
-                id: groupId,
-            },
-        })
-
-        if (!groupCheck) {
-            return NextResponse.json({ error: 'Group not found' }, { status: 404 });
-        }
-
-        const linkedRecord = await prisma.shortUrl.update({
-            data: {
-                groupId: groupCheck.id,
-            },
-            where: {
-                id: shortUrlRecord.id
-            }
+    if (group) {
+        await prisma.shortUrl.update({
+            data: { groupId: group.id },
+            where: { id: shortUrlRecord.id }
         });
-
-        if (!linkedRecord) {
-            return NextResponse.json({ error: 'Error linking URL to group' }, { status: 500 });
-        }
     }
 
     const urlToReturn = new URL(req.url).origin + "/r/" + shortUrlRecord.slug;

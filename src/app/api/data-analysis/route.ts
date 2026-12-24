@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ValidateToken } from "@/lib/auth";
-import jwt from "jsonwebtoken";
+import { hasActivePlan } from "@/lib/plan";
+import { verifySessionToken } from "@/lib/session";
 
 // Função auxiliar para normalizar nomes de browsers
 const browserMap = {
@@ -37,12 +37,15 @@ function normalizeOs(browserRaw: string): string {
 }
 
 export async function POST(req: Request) {
-    const validToken = await ValidateToken(req);
-    if (!validToken || !validToken.valid) {
+    const session = verifySessionToken(req.headers.get("Authorization"));
+    if (!session) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!(await hasActivePlan(session.id))) {
+        return NextResponse.json({ error: "User does not have permission to access data analysis" }, { status: 403 });
+    }
 
-    const { period, type, browsers, location, slug, os } = await req.json();
+    const { period, type, browsers, location, slug, os } = await req.json().catch(() => ({}));
 
     if (!period || !type || !browsers || !location || !os) {
         return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
@@ -83,12 +86,7 @@ export async function POST(req: Request) {
 
         // Filtro de device
         const deviceFilter = type === "all" ? {} : { device: type };
-        const authorizationHeader = req.headers.get("Authorization") || "";
-        const token = jwt.decode(authorizationHeader as string) as { id: string } | null;
-
-        if (!token) {
-            return NextResponse.json({ error: "Invalid token" }, { status: 401 });
-        }
+        const token = session;
 
         // filtro de slug
         let filters = {};

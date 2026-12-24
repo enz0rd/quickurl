@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { Loader, Lock } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
-import { UAParser } from "ua-parser-js";
+import { isHttpUrl } from "@/lib/schema";
 
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -23,6 +23,11 @@ const formSchema = z.object({
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+// Última barreira no cliente: nunca navegar para javascript:, data: etc.
+function redirectTo(url: string) {
+  if (isHttpUrl(url)) window.location.href = url;
+}
 
 export default function Page() {
   const [isCheckingUrl, setCheckingUrl] = useState(false);
@@ -43,21 +48,6 @@ export default function Page() {
     const fetchData = async () => {
       setCheckingUrl(true);
 
-      const userAgent = navigator.userAgent;
-      const userAgentData = new UAParser(userAgent);
-
-      const location = await fetch("https://get.geojs.io/v1/ip/geo.json");
-
-      const locationData = await location.json();
-
-      const dataAnalytics = {
-        country: locationData.country, // Replace with actual data if available
-        city: locationData.city, // Replace with actual data if available
-        browser: userAgentData.getBrowser().name, // Replace with actual data if available
-        os: userAgentData.getOS().name, // Replace with actual data if available
-        device: userAgentData.getDevice(), // Replace with actual data if available
-      };
-
       const slug = window.location.pathname.split("/")[2];
       const req = await fetch(
         `/api/redirect?slug=${encodeURIComponent(slug)}`,
@@ -66,7 +56,6 @@ export default function Page() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: dataAnalytics ? JSON.stringify(dataAnalytics) : undefined,
         },
       );
 
@@ -100,7 +89,7 @@ export default function Page() {
           return;
         }
 
-        toast.error("Something went wrong, please try again later", {
+        toast.error(req.status == 429 ? "Too many requests, please wait a moment" : "Something went wrong, please try again later", {
           duration: 10000,
           position: "bottom-center",
           style: toastStyles.error,
@@ -114,7 +103,7 @@ export default function Page() {
           return;
         }
 
-        window.location.href = response.urlToRedirect;
+        redirectTo(response.urlToRedirect);
       }
     };
     if (!isCheckingUrl) {
@@ -128,26 +117,6 @@ export default function Page() {
     setIsLoading(true);
     setCheckingUrl(true);
 
-    const userAgent = navigator.userAgent;
-    const userAgentData = new UAParser(userAgent);
-
-    const location = await fetch("https://get.geojs.io/v1/ip/geo.json");
-
-    const locationData = await location.json();
-
-    const dataAnalytics = {
-      country: locationData.country, // Replace with actual data if available
-      city: locationData.city, // Replace with actual data if available
-      browser: userAgentData.getBrowser().name, // Replace with actual data if available
-      os: userAgentData.getOS().name, // Replace with actual data if available
-      device: userAgentData.getDevice(), // Replace with actual data if available
-    };
-
-    const bodyData = {
-      password: data.password,
-      ...dataAnalytics, // Include analytics data in the request body
-    };
-
     const slug = window.location.pathname.split("/")[2];
     const req = await fetch(
       `/api/redirect/auth?slug=${encodeURIComponent(slug)}`,
@@ -156,7 +125,7 @@ export default function Page() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(bodyData),
+        body: JSON.stringify({ password: data.password }),
       },
     );
 
@@ -190,7 +159,6 @@ export default function Page() {
       if (req.status == 403) {
         setIsLoading(false);
         const body = await req.json();
-        alert(body);
         toast.error(body.error, {
           duration: 10000,
           position: "bottom-center",
@@ -203,7 +171,7 @@ export default function Page() {
       }
 
       setIsLoading(false);
-      toast.error("Something went wrong, please try again later", {
+      toast.error(req.status == 429 ? "Too many attempts, please try again later" : "Something went wrong, please try again later", {
         duration: 10000,
         position: "bottom-center",
         style: toastStyles.error,
@@ -211,7 +179,7 @@ export default function Page() {
     } else {
       const response = await req.json();
 
-      window.location.href = response.urlToRedirect;
+      redirectTo(response.urlToRedirect);
     }
   };
 

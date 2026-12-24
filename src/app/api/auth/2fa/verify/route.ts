@@ -1,96 +1,72 @@
-import { decryptSecret, verify2FACode } from "@/lib/2fa";
-import { prisma } from "@/lib/prisma"; // exemplo
+import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { ValidateUserPlan } from "@/lib/plan";
+import { jwtSecret, signSession, verifySessionToken, verifyTwoFAChallenge } from "@/lib/session";
+import { clearRateLimit, clientIp, rateLimit } from "@/lib/rate-limit";
+import { consumeTotp, totpRules } from "@/lib/totp";
+
+const invalid = () => NextResponse.json({ error: "Invalid token" }, { status: 401 });
 
 export async function POST(req: Request) {
-    const token = req.headers.get("Authorization");
-    const body = await req.json();
+    try {
+        const authorization = req.headers.get("Authorization");
+        const body = await req.json().catch(() => ({}));
 
-    if (!body.code) {
-        return NextResponse.json({ error: "Missing code" }, { status: 400 });
-    }
-
-    let email = ''
-    if (!token) {
-        email = body.email;
-        const user = await prisma.user.findUnique({ where: { email } });
-
-        if (!user || !user.twoFASecret) {
-            return NextResponse.json({ error: "2FA not enabled" }, { status: 400 });
+        if (typeof body.code !== "string" || !body.code) {
+            return NextResponse.json({ error: "Missing code" }, { status: 400 });
         }
 
-        const decryptedSecret = decryptSecret(user.twoFASecret);
-        const isValid = verify2FACode(body.code.trim(), decryptedSecret); // Corrigido aqui
+        // Sem sessão: conclusão do login, exige o desafio emitido após a senha.
+        // Com sessão: ativação do 2FA.
+        let userId: string | null;
+        if (authorization) {
+            userId = verifySessionToken(authorization)?.id ?? null;
+        } else {
+            const limited = await rateLimit([{ key: `2fa-ip:${clientIp(req)}`, max: 30, windowSeconds: 15 * 60 }]);
+            if (limited) return limited;
+            userId = verifyTwoFAChallenge(body.challenge);
+        }
+        if (!userId) return invalid();
 
-        if (!isValid) {
-            return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user || !user.twoFASecret || (!authorization && !user.twoFAEnabled)) return invalid();
+
+        const rules = totpRules(user.id);
+        const limited = await rateLimit(rules);
+        if (limited) return limited;
+
+        if (!(await consumeTotp(user.id, body.code, user.twoFASecret))) return invalid();
+
+        await clearRateLimit(rules);
+
+        if (authorization) {
+            await prisma.user.update({
+                where: { id: user.id },
+                data: { twoFAEnabled: true },
+            });
+            return NextResponse.json({ success: true });
         }
 
-        // Create token
-        const jwtSecret = process.env.JWT_SECRET || "shhhh";
-        const expirationTime: string = process.env.JWT_TOKEN_EXP || '1h'; // Default to 1 hour if not set
-        if (!jwtSecret) {
-            return NextResponse.json({ error: 'JWT secret is not set' }, { status: 500 });
-        }
+        const token = signSession(user);
 
-        const token = jwt.sign(
-            {
-                id: user.id,
-                email: user.email,
-                customerId: user.stripeCustomerId
-            },
-            jwtSecret,
-            {
-                expiresIn: expirationTime,
-                issuer: 'quickurl',
-                audience: 'quickurl-users',
-                algorithm: 'HS256'
-            } as jwt.SignOptions
-        );
-
-        const checkUserPlan = await prisma.subscription.findUnique({ where: { userId: user.id } });
+        const subscription = await prisma.subscription.findUnique({ where: { userId: user.id } });
         let userPlan = null;
-        let userPlanFetched: { userPlan?: string, status?: string, error?: string } = { userPlan: '', status: '' };
         // Atualizar status de assinatura
-        if (checkUserPlan) {
-            userPlanFetched = await ValidateUserPlan(checkUserPlan?.stripeSubscriptionId || '', user.id);
-            if (userPlanFetched.error) {
-                return NextResponse.json({ error: userPlanFetched.error }, { status: 500 });
+        if (subscription) {
+            const fetched = await ValidateUserPlan(subscription.stripeSubscriptionId || "", user.id);
+            if (fetched.error) {
+                return NextResponse.json({ error: fetched.error }, { status: 500 });
             }
 
-            userPlan = userPlanFetched.userPlan;
+            userPlan = fetched.userPlan;
         } else {
-            userPlan = jwt.sign({ planId: btoa('free') }, jwtSecret);
+            userPlan = jwt.sign({ planId: btoa("free") }, jwtSecret());
         }
 
-        return NextResponse.json({ message: 'User logged in successfully', token: token, userPlan: userPlan }, { status: 200 });
-    } else {
-        email = (jwt.verify(token as string, process.env.JWT_SECRET as string) as { email: string }).email;
-        const user = await prisma.user.findUnique({ where: { email } });
-
-        if (!user || !user.twoFASecret) {
-            return NextResponse.json({ error: "2FA not enabled" }, { status: 400 });
-        }
-
-        const decryptedSecret = decryptSecret(user.twoFASecret);
-        const isValid = verify2FACode(body.code.trim(), decryptedSecret); // Corrigido aqui
-
-        if (!isValid) {
-            return NextResponse.json({ error: "Invalid token" }, { status: 401 });
-        }
-
-        await prisma.user.update({
-            where: { email },
-            data: { twoFAEnabled: true },
-        });
+        return NextResponse.json({ message: "User logged in successfully", token, userPlan }, { status: 200 });
+    } catch (error) {
+        console.error("Error in 2FA verify route:", error);
+        return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
-
-
-    if (!token) {
-
-    }
-
-    return NextResponse.json({ success: true });
 }

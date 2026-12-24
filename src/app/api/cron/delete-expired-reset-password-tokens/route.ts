@@ -1,7 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { isCronRequest } from "@/lib/cron";
 import { NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(request: Request) {
+    if (!isCronRequest(request)) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const now = new Date();
     console.log(`Cron job ran at ${now.toISOString()}`);
 

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
+import { passwordProblem } from "@/lib/password";
 
 export async function POST(request: Request) {
     try {
@@ -23,8 +24,9 @@ export async function POST(request: Request) {
         const body = await request.json();
         const { newPassword } = body;
 
-        if (!newPassword) {
-            return NextResponse.json({ error: "Password is required." }, { status: 400 });
+        const problem = await passwordProblem(newPassword);
+        if (problem) {
+            return NextResponse.json({ error: problem }, { status: 400 });
         }
 
         // Update the user's password in the database

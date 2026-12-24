@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import jwt from 'jsonwebtoken';
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
+import { verifySessionToken } from "@/lib/session";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
     apiVersion: '2025-06-30.basil',
@@ -9,26 +9,14 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 export async function GET(req: Request) {
     try {
-        const token = req.headers.get("Authorization");
-        if (!token) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-        const userPlan = req.headers.get("userPlan");
-        if (!userPlan) {
-            return NextResponse.json({ error: 'User plan is required' }, { status: 400 });
-        }
-        const planPayload = jwt.verify(userPlan, process.env.JWT_SECRET as string);
-        if (!planPayload || typeof planPayload !== "object" || !planPayload.planId) {
+        const session = verifySessionToken(req.headers.get("Authorization"));
+        if (!session) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const payload = jwt.verify(token, process.env.JWT_SECRET as string);
-        if (!payload || typeof payload !== "object" || !payload.id) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-
-        const userId = payload.id;
-        const planId = atob(planPayload.planId);
+        // a assinatura vem do banco, pelo usuário autenticado
+        const owned = await prisma.subscription.findUnique({ where: { userId: session.id } });
+        const planId = owned && ["active", "trialing"].includes(owned.status) ? owned.stripeSubscriptionId : "free";
 
         if(planId === "free") {
             return NextResponse.json({

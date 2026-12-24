@@ -1,41 +1,24 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import jwt from "jsonwebtoken";
-import { checkUserPlan } from "@/lib/plan";
+import { hasActivePlan } from "@/lib/plan";
+import { verifySessionToken } from "@/lib/session";
 
 export async function GET(request: Request) {
-  const token = request.headers.get("Authorization");
-  const userPlan = request.headers.get("UserPlan") || "";
-  if (!token) {
+  const session = verifySessionToken(request.headers.get("Authorization"));
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "default_secret",
-    );
-    const userId = (decoded as { id: string }).id;
-
-    var permissions = {
-      allowEdit: false,
-      allowDA: false,
-      allowQRCode: false,
-      allowExport: false,
-      allowImport: false,
+    const userId = session.id;
+    const isPro = await hasActivePlan(userId);
+    const permissions = {
+      allowEdit: isPro,
+      allowDA: isPro,
+      allowQRCode: isPro,
+      allowExport: isPro,
+      allowImport: isPro,
     };
-    if (userPlan) {
-      const checkPlan = await checkUserPlan(userPlan);
-      if (checkPlan) {
-        permissions = {
-          allowEdit: checkPlan,
-          allowDA: checkPlan,
-          allowQRCode: checkPlan,
-          allowExport: checkPlan,
-          allowImport: checkPlan,
-        };
-      }
-    }
 
     const user = await prisma.user.findUnique({
       where: { id: userId },

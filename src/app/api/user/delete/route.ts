@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
+import { verifySessionToken } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import Stripe from "stripe";
 
@@ -9,12 +9,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 export async function POST(req: Request) {
     try {
-        const token = req.headers.get("Authorization");
-        if (!token) {
+        const tokenData = verifySessionToken(req.headers.get("Authorization"));
+        if (!tokenData) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
-
-        const tokenData = jwt.verify(token as string, process.env.JWT_SECRET as string) as { id: string };
 
         // deletes all data analytics
         await prisma.dataAnalytics.deleteMany({

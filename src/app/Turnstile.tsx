@@ -3,6 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { useFormContext } from 'react-hook-form';
 
+export function resetTurnstile() {
+  (window as any).turnstile?.reset();
+}
+
 export function Turnstile() {
   const { setValue } = useFormContext();
   const ref = useRef<HTMLDivElement>(null);
