@@ -1,6 +1,7 @@
 // /lib/2fa.ts
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
+import crypto from "crypto";
 
 export function generate2FASecret(userEmail: string) {
     const secret = speakeasy.generateSecret({
@@ -18,24 +19,11 @@ export async function generateQRCode(otpauthUrl: string) {
     return await QRCode.toDataURL(otpauthUrl);
 }
 
-export function verify2FACode(userToken: string, decryptedBase32Secret: string) {
-    return speakeasy.totp.verify({
-        secret: decryptedBase32Secret,
-        encoding: "base32",
-        token: userToken,
-        window: 1,
-    });
-}
-
-
-
-import crypto from "crypto";
-
 const algorithm = "aes-256-cbc";
 const secretKey = process.env.TWOFA_SECRET_ENCRYPTION_KEY!; // 32 bytes
-const iv = crypto.randomBytes(16);
 
 export function encryptSecret(secret: string) {
+    const iv = crypto.randomBytes(16);
     const cipher = crypto.createCipheriv(algorithm, Buffer.from(secretKey, "hex"), iv);
     let encrypted = cipher.update(secret);
     encrypted = Buffer.concat([encrypted, cipher.final()]);

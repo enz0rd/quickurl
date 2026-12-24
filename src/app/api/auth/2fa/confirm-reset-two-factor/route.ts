@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
+import { jwtSecret } from '@/lib/session';
+import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
     try {
@@ -14,7 +16,7 @@ export async function POST(req: Request) {
         // Verify the change token
         let decoded: any;
         try {
-            decoded = jwt.verify(resetToken, process.env.JWT_SECRET || "") as { userId: string, newEmail: string };
+            decoded = jwt.verify(resetToken, jwtSecret()) as { userId: string, newEmail: string };
         } catch (error) {
             return NextResponse.json({ error: "Invalid or expired token" }, { status: 401 });
         }
@@ -34,6 +36,9 @@ export async function POST(req: Request) {
         }
         
         
+        const limited = await rateLimit([{ key: `confirm-password:${userId}`, max: 5, windowSeconds: 15 * 60 }]);
+        if (limited) return limited;
+
         // Verify the user's password
         const isPasswordValid = await bcrypt.compare(body.password, user.password);
         if (!isPasswordValid) {

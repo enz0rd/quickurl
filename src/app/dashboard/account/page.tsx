@@ -5,6 +5,7 @@ import ChangeEmailModal from "@/components/dashboard/manage-account/ChangeEmailM
 import DeleteAccountModal from "@/components/dashboard/manage-account/DeleteAccountModal";
 import FooterInfo from "@/components/FooterInfo";
 import TwoFAModal from "@/components/dashboard/manage-account/TwoFAModal";
+import DisableTwoFAModal from "@/components/dashboard/manage-account/DisableTwoFAModal";
 import { Button } from "@/components/ui/button";
 import {
   BadgePlus,
@@ -104,57 +105,6 @@ export default function Page() {
     } // Prevent multiple fetches
   }, [isLoading]);
 
-  const deactivateTwoFA = async () => {
-    try {
-      setIsLoading(true);
-      const token = localStorage.getItem("token");
-      if (!token) {
-        toast.error("You need to be logged in to disable 2FA.", {
-          duration: 3000,
-          position: "bottom-center",
-          style: toastStyles.error,
-        });
-        setIsLoading(false);
-        setTimeout(() => {
-          window.location.href = "/login";
-        }, 2000);
-        return;
-      }
-      const res = await fetch("/api/auth/2fa/deactivate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: token,
-        },
-      });
-      if (!res.ok) {
-        if (res.status == 401) {
-          toast.error("You need to be logged in to disable 2FA.", {
-            duration: 3000,
-            position: "bottom-center",
-            style: toastStyles.error,
-          });
-          setIsLoading(false);
-          setTimeout(() => {
-            window.location.href = "/login";
-          }, 2000);
-          return;
-        }
-        toast.error("Failed to disable 2FA. Please try again later.", {
-          duration: 3000,
-          position: "bottom-center",
-          style: toastStyles.error,
-        });
-        setIsLoading(false);
-        return;
-      }
-    } catch (error) {
-      console.error("Error deactivating 2FA:", error);
-      return;
-    }
-    setTwoFA(false);
-  };
-
   return (
     <div className="page-shell">
       <Header />
@@ -196,18 +146,7 @@ export default function Page() {
                     <LockIcon size={18} /> 2FA
                   </span>
                   {twoFA ? (
-                    <Button
-                      disabled={isLoading}
-                      onClick={deactivateTwoFA}
-                      variant="destructive"
-                      className="hover:bg-red-500/60 cursor-pointer w-24"
-                    >
-                      {isLoading ? (
-                        <Loader className="h-5 w-5 animate-spin" />
-                      ) : (
-                        "deactivate"
-                      )}
-                    </Button>
+                    <DisableTwoFAModal onDisabled={() => setTwoFA(false)} />
                   ) : (
                     <TwoFAModal onActivate2FA={() => setTwoFA(true)} />
                   )}

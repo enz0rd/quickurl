@@ -8,7 +8,7 @@ import React from "react";
 import { useForm, FormProvider, FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Turnstile } from "@/app/Turnstile";
+import { resetTurnstile, Turnstile } from "@/app/Turnstile";
 import toast, { Toaster } from "react-hot-toast";
 import FooterInfo from "@/components/FooterInfo";
 import Header from "@/app/header";
@@ -164,6 +164,8 @@ export default function Page() {
       }, 2000);
     } catch (error: any) {
       setIsRegistering(false);
+      methods.setValue("turnstile", "");
+      resetTurnstile();
       console.error("Registration error:", error);
       toast.error(
         error.message ||

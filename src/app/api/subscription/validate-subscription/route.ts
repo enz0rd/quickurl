@@ -2,8 +2,7 @@ import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import jwt from 'jsonwebtoken';
-
-export const config = { api: { bodyParser: false } };
+import { jwtSecret, verifySessionToken } from "@/lib/session";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
     apiVersion: "2025-06-30.basil",
@@ -11,32 +10,40 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 export async function POST(req: Request) {
     try {
-        const session_id = req.headers.get("stripe-session")!;
+        const auth = verifySessionToken(req.headers.get("Authorization"));
+        if (!auth) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
 
+        const session_id = req.headers.get("stripe-session");
         if (!session_id) {
             return NextResponse.json({ error: "Session ID is required" }, { status: 400 });
         }
 
         const session = await stripe.checkout.sessions.retrieve(session_id, {
             expand: ["subscription", "customer"],
-        });
+        }).catch(() => null);
 
-        const subscription = session.subscription as Stripe.Subscription;
-        if (!subscription) {
+        const subscription = session?.subscription as Stripe.Subscription | null | undefined;
+        const customer = session?.customer as Stripe.Customer | null | undefined;
+        if (!session || !subscription || !customer) {
             return NextResponse.json({ error: "Subscription not found" }, { status: 404 });
         }
-        const customer = session.customer as Stripe.Customer;
-        if (!customer) {
-            return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+
+        // no_payment_required: trial ou desconto integral
+        if (session.status !== "complete" || !["paid", "no_payment_required"].includes(session.payment_status)) {
+            return NextResponse.json({ error: "Payment not completed" }, { status: 402 });
         }
-        const token = req.headers.get("Authorization");
-        if (!token) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+        const user = await prisma.user.findUnique({ where: { id: auth.id } });
+        // sessões antigas não têm client_reference_id: aí vale o customer do usuário
+        const owns = session.client_reference_id
+            ? session.client_reference_id === auth.id
+            : Boolean(user?.stripeCustomerId) && user?.stripeCustomerId === customer.id;
+        if (!user || !owns) {
+            return NextResponse.json({ error: "Subscription not found" }, { status: 404 });
         }
-        const payload = jwt.verify(token, process.env.JWT_SECRET as string);
-        if (!payload || typeof payload !== "object" || !payload.id) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const payload = { id: auth.id };
 
         await prisma.user.update({
             where: { id: payload.id },
@@ -64,13 +71,13 @@ export async function POST(req: Request) {
             },
         });
 
-        const jwtSecret = process.env.JWT_SECRET || "shhhh";
+        const secret = jwtSecret();
         const checkUserPlan = await prisma.subscription.findUnique({ where: { userId: payload.id } });
         let userPlan = null;
         if (checkUserPlan && (checkUserPlan.status === 'active' || checkUserPlan.status === 'trialing')) {
-            userPlan = jwt.sign({ planId: btoa(checkUserPlan.stripeSubscriptionId) }, jwtSecret);
+            userPlan = jwt.sign({ planId: btoa(checkUserPlan.stripeSubscriptionId) }, secret);
         } else {
-            userPlan = jwt.sign({ planId: btoa('free') }, jwtSecret);
+            userPlan = jwt.sign({ planId: btoa('free') }, secret);
         }
 
         return NextResponse.json({ userPlan: userPlan, message: "Subscription validated successfully" }, { status: 200 });

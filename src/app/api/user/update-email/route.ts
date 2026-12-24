@@ -1,21 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import jwt from "jsonwebtoken";
+import { jwtSecret, verifySessionToken } from "@/lib/session";
+import { rateLimit } from "@/lib/rate-limit";
 import { ChangedEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
     try {
-        const token = req.headers.get("Authorization");
-        if (!token) {
+        const session = verifySessionToken(req.headers.get("Authorization"));
+        if (!session) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const decoded: any = jwt.verify(token, process.env.JWT_SECRET || "");
-        if (!decoded || typeof decoded !== "object" || !decoded.id) {
-            return NextResponse.json({ error: "Invalid token" }, { status: 401 });
-        }
-
-        const userId = decoded.id;
+        const userId = session.id;
+        const limited = await rateLimit([{ key: `change-email:${userId}`, max: 3, windowSeconds: 60 * 60 }]);
+        if (limited) return limited;
         const body = await req.json();
         const { email } = body;
         if(!email || typeof email !== "string") {
@@ -32,7 +31,7 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Email already in use" }, { status: 409 });
         }
 
-        const emailToken = jwt.sign({ userId: userId, newEmail: email }, process.env.JWT_SECRET || "", {
+        const emailToken = jwt.sign({ userId: userId, newEmail: email }, jwtSecret(), {
             expiresIn: "1d"
         })
 

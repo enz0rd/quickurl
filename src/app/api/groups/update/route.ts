@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 import { ValidateAPIKey, ValidateToken } from "@/lib/auth";
 import { editGroupSchema } from "@/lib/schema";
+import { verifySessionToken } from "@/lib/session";
 
 export async function GET(req: Request) {
     try {
@@ -18,18 +18,20 @@ export async function GET(req: Request) {
                 { status: 400 }
             );
         }
-        const token = req.headers.get("Authorization");
-        if (!token) {
+        const session = verifySessionToken(req.headers.get("Authorization"));
+        let userId = session?.id;
+        if (!userId) {
+            const apiKey = await ValidateAPIKey(req.headers.get("Authorization") || "");
+            userId = apiKey.valid ? apiKey.key!.id : undefined;
+        }
+        if (!userId) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
-
-        const decoded = jwt.decode(token || "");
-        const user = decoded as { id: string };
 
         const groupRecord = await prisma.shortUrlGroups.findUnique({
             where: {
                 id: id,
-                ownerId: user.id
+                ownerId: userId
             }
         });
 
@@ -40,7 +42,7 @@ export async function GET(req: Request) {
         const groupLinks = await prisma.shortUrl.findMany({
             where: {
                 groupId: id,
-                userId: user.id
+                userId
             }
         });
 

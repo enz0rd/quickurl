@@ -10,7 +10,7 @@ import FooterInfo from "@/components/FooterInfo";
 import Link from "next/link";
 import { ArrowLeft, Loader } from "lucide-react";
 import Header from "@/app/header";
-import { Turnstile } from "@/app/Turnstile";
+import { resetTurnstile, Turnstile } from "@/app/Turnstile";
 import { useState } from "react";
 
 const formSchema = z.object({
@@ -61,6 +61,8 @@ export default function Page() {
                 },
                 body: JSON.stringify(data),
             });
+            methods.setValue("turnstile", "");
+            resetTurnstile();
             if (!res.ok) {
                 toast.error("An error occurred while processing your request.", {
                     duration: 3000,
@@ -73,7 +75,7 @@ export default function Page() {
 
             const result = await res.json();
 
-            toast.success("Password reset link sent to your email", {
+            toast.success("If this email has an account, a reset link is on its way", {
                 duration: 3000,
                 position: "bottom-center",
                 style: toastStyles.success,

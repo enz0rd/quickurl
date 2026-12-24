@@ -2,16 +2,33 @@ import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { jwtSecret, signSession } from '@/lib/session';
+import { clientIp, rateLimit } from '@/lib/rate-limit';
+import { verifyTurnstile } from '@/lib/turnstile';
+import { passwordProblem } from '@/lib/password';
 
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
-        const { email, password } = body;
+        const body = await request.json().catch(() => ({}));
+        const { email, password, turnstile } = body;
         const { searchParams } = new URL(request.url);
         const redirectTo = searchParams.get('redirectTo') || '';
 
-        if (!email || !password) {
+        if (typeof email !== 'string' || !email || !password) {
         return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+        }
+
+        const limited = await rateLimit([{ key: `register-ip:${clientIp(request)}`, max: 10, windowSeconds: 60 * 60 }]);
+        if (limited) return limited;
+
+        // o captcha é o que impede usar esta rota para descobrir contas em massa
+        if (!(await verifyTurnstile(turnstile))) {
+            return NextResponse.json({ error: 'Invalid captcha' }, { status: 400 });
+        }
+
+        const problem = await passwordProblem(password);
+        if (problem) {
+            return NextResponse.json({ error: problem }, { status: 400 });
         }
 
         // User registration logic
@@ -35,31 +52,15 @@ export async function POST(request: Request) {
         }
 
         if(redirectTo !== '') {
-            // Create token
-            const jwtSecret = process.env.JWT_SECRET || "shhhh";
-            const expirationTime: string = process.env.JWT_TOKEN_EXP || '1h'; // Default to 1 hour if not set
-    
-            const token = jwt.sign(
-                {
-                    id: user.id,
-                    email: user.email,
-                    customerId: user.stripeCustomerId
-                },
-                jwtSecret,
-                {
-                    expiresIn: expirationTime,
-                    issuer: 'quickurl',
-                    audience: 'quickurl-users',
-                    algorithm: 'HS256'
-                } as jwt.SignOptions
-            );
-    
+            const token = signSession(user);
+            const secret = jwtSecret();
+
             const checkUserPlan = await prisma.subscription.findUnique({ where: { userId: user.id } });
             let userPlan = null;
             if (checkUserPlan && (checkUserPlan.status === 'active' || checkUserPlan.status === 'trialing')) {
-                userPlan = jwt.sign({ planId: btoa(checkUserPlan.stripeSubscriptionId) }, jwtSecret);
+                userPlan = jwt.sign({ planId: btoa(checkUserPlan.stripeSubscriptionId) }, secret);
             } else {
-                userPlan = jwt.sign({ planId: btoa('free') }, jwtSecret);
+                userPlan = jwt.sign({ planId: btoa('free') }, secret);
             }
     
             return NextResponse.json({ message: 'Proceeding to checkout', token: token, userPlan: userPlan }, { status: 200 });

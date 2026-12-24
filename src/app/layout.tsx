@@ -7,6 +7,9 @@ const body = Schibsted_Grotesk({
   subsets: ["latin"],
 });
 
+// A CSP usa um nonce por requisição, então as páginas não podem ser pré-renderizadas.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "QuickURL",
   description:

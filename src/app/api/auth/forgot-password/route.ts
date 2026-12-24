@@ -1,69 +1,52 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 import { ResetPasswordEmail } from "@/lib/email";
+import { jwtSecret } from "@/lib/session";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
+
+async function sendReset(email: string) {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) return;
+
+    const resetToken = jwt.sign({ email: user.email }, jwtSecret(), { expiresIn: '15m' });
+    const expDate = new Date(Date.now() + 15 * 60 * 1000);
+
+    // create a record in database to validate token
+    await prisma.resetPasswordToken.upsert({
+        where: { userId: user.id },
+        update: { resetToken, expDate },
+        create: { userId: user.id, resetToken, expDate },
+    });
+
+    const sent = await ResetPasswordEmail(user.email, resetToken);
+    if (sent.status !== 200) console.error("Failed to send password reset email");
+}
 
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
-        const { email } = body;
-        if (!email) {
+        const { email, turnstile } = await request.json().catch(() => ({}));
+        if (typeof email !== "string" || !email) {
             return NextResponse.json({ error: "Email is required" }, { status: 400 });
         }
-        
-        // Search user
-        const user = await prisma.user.findUnique({
-            where: { email },
-        });
-        if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+        const limited = await rateLimit([
+            { key: `forgot-ip:${clientIp(request)}`, max: 10, windowSeconds: 15 * 60 },
+            { key: `forgot-account:${email.trim().toLowerCase()}`, max: 3, windowSeconds: 60 * 60 },
+        ]);
+        if (limited) return limited;
+
+        if (!(await verifyTurnstile(turnstile))) {
+            return NextResponse.json({ error: "Invalid captcha" }, { status: 400 });
         }
 
-        // Generate reset token
-        const jwtSecret = process.env.JWT_SECRET;
-        if (!jwtSecret) {
-            console.error("ALERT - JWT_SECRET is not set");
-            return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
-        }
+        // Mesma resposta e mesmo tempo, exista a conta ou não.
+        after(() => sendReset(email).catch((error) => console.error("Error sending password reset:", error)));
 
-        // Generate reset token
-        const resetToken = jwt.sign({ email: user.email }, jwtSecret, {
-            expiresIn: '15m', // Token valid for 15 minutes
-        });
-
-        // create a record in database to validate token
-        const validationRecord = await prisma.resetPasswordToken.upsert({
-            where: {
-                userId: user.id,
-            },
-            update: {
-                resetToken: resetToken,
-                expDate: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes from now
-            },
-            create: {
-                userId: user.id,
-                resetToken: resetToken,
-                expDate: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes from now
-            }
-        });
-
-        if (!validationRecord) {
-            return NextResponse.json({ error: "Failed to create reset token record" }, { status: 500 });
-        }
-
-        // Send email with reset link 
-        const emailSend = await ResetPasswordEmail(user.email, resetToken);
-        if(emailSend?.status !== 200) {
-            return NextResponse.json({ error: "Failed to send email. Please try again later." }, { status: 500 });
-        }       
-
-        // Return success response
-        return NextResponse.json({ message: "Password reset link sent to your email. Check your inbox to proceed" }, { status: 200 });
+        return NextResponse.json({ message: "If an account exists for this email, a password reset link has been sent. Check your inbox to proceed" }, { status: 200 });
     } catch (error) {
-        console.error("Error in POST /api/auth/reset-password:", error);
+        console.error("Error in POST /api/auth/forgot-password:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
-    }
-
-
-    
+}

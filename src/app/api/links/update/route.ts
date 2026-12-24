@@ -1,7 +1,8 @@
-import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { checkUserPlan } from "@/lib/plan";
+import { hasActivePlan } from "@/lib/plan";
+import { verifySessionToken } from "@/lib/session";
+import type { Prisma } from "@/generated/prisma";
 import bcrypt from "bcrypt";
 import { ValidateAPIKey, ValidateToken } from "@/lib/auth";
 import { editLinkSchema } from "@/lib/schema";
@@ -19,25 +20,15 @@ export async function GET(req: Request) {
       );
     }
 
-    const token = req.headers.get("Authorization") || "";
-    const plan = req.headers.get("UserPlan") || "";
-    if (token === "") {
+    const session = verifySessionToken(req.headers.get("Authorization"));
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    if (!process.env.JWT_SECRET) {
-      console.log("ALERT - JWT secret not set");
-      return NextResponse.json(
-        { error: "Internal server error" },
-        { status: 500 }
-      );
-    }
 
-    const userPlan = await checkUserPlan(plan);
-    if (!userPlan) {
+    const userId = session.id;
+    if (!(await hasActivePlan(userId))) {
       return NextResponse.json({ error: "User does not have permission to edit links" }, { status: 403 });
     }
-    const userId = (jwt.verify(token, process.env.JWT_SECRET) as { id: string })
-      .id;
 
     const linkData = await prisma.shortUrl.findUnique({
       where: {
@@ -93,7 +84,7 @@ export async function PATCH(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const oldSlug = searchParams.get("slug");
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
 
     if (!oldSlug) {
       return NextResponse.json(
@@ -123,24 +114,16 @@ export async function PATCH(req: Request) {
       }
 
       userId = apiKey.key!.id;
-
-      if(!body.dataToUpdate) {
-        return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-      }
-
-      console.log(body.dataToUpdate);
-      const parsed = editLinkSchema.safeParse(body.dataToUpdate);
-
-      if (!parsed.success) {
-        return NextResponse.json({ error: "Invalid input" }, { status: 400 });
-      }
     }
-    
-    const plan = req.headers.get("UserPlan") || userId;
 
-    const userPlan = await checkUserPlan(plan);
+    // vale para sessão e API key: só os campos do schema chegam ao banco
+    const parsed = editLinkSchema.safeParse(body.dataToUpdate);
+    if (!parsed.success) {
+      const message = parsed.error.issues[0]?.message || "Invalid input";
+      return NextResponse.json({ error: "Invalid input", message }, { status: 400 });
+    }
 
-    if (!userPlan) {
+    if (!(await hasActivePlan(userId))) {
       return NextResponse.json({ error: "User does not have permission to edit links" }, { status: 403 });
     }
 
@@ -160,16 +143,18 @@ export async function PATCH(req: Request) {
       );
     }
 
-    if(body.dataToUpdate.slug) {
+    const { slug, originalUrl, groupId, expDate, uses, password } = parsed.data;
+
+    if (slug) {
       const checkIfNewSlugExists = await prisma.shortUrl.findFirst({
         where: {
-          slug: body.dataToUpdate.slug,
+          slug,
           id: {
             not: check.id,
           },
         },
       });
-  
+
       if (checkIfNewSlugExists) {
         return NextResponse.json(
           {
@@ -180,32 +165,35 @@ export async function PATCH(req: Request) {
       }
     }
 
-    if (body.dataToUpdate.password) {
-      body.dataToUpdate.password = await bcrypt.hash(body.dataToUpdate.password, 10);
+    if (groupId) {
+      const group = await prisma.shortUrlGroups.findFirst({ where: { id: groupId, ownerId: userId } });
+      if (!group) {
+        return NextResponse.json({ message: "Group not found" }, { status: 404 });
+      }
+    }
+
+    const updateData: Prisma.ShortUrlUncheckedUpdateInput = { slug, originalUrl, groupId: groupId || undefined, uses };
+
+    // destino novo precisa passar de novo pelo Safe Browsing
+    if (originalUrl && originalUrl !== check.originalUrl) {
+      updateData.isURLChecked = false;
+      updateData.isMalicious = false;
+      updateData.urlCheckedAt = null;
     }
 
     if (body.resetPassword) {
-      body.dataToUpdate.password = null;
+      updateData.password = null;
+    } else if (password) {
+      updateData.password = await bcrypt.hash(password, 10);
     }
 
-    // Preparar os dados para atualização
-    const updateData: {
-      slug?: string;
-      originalUrl?: string;
-      uses?: number
-      expDate?: Date | string | null,
-      password?: string
-    } = { ...body.dataToUpdate };
-
-    // Converter expDate de string para DateTime se fornecido
-    if (updateData.expDate && typeof updateData.expDate === "string") {
-      // Se a string estiver vazia, definir como null para remover a data de expiração
-      if (updateData.expDate.trim() === "") {
-        updateData.expDate = null;
-      } else {
-        // Converter para DateTime ISO
-        updateData.expDate = new Date(updateData.expDate + "T00:00:00.000Z");
+    // string vazia remove a data de expiração
+    if (expDate !== undefined) {
+      const date = expDate.trim() === "" ? null : new Date(expDate + "T00:00:00.000Z");
+      if (date && Number.isNaN(date.getTime())) {
+        return NextResponse.json({ error: "Invalid input", message: "Invalid expiration date" }, { status: 400 });
       }
+      updateData.expDate = date;
     }
 
     const patchedLink = await prisma.shortUrl.update({

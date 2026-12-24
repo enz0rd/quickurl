@@ -53,7 +53,7 @@ export default function Page() {
     }
   };
 
-  const [userEmail, setUserEmail] = useState("");
+  const [challenge, setChallenge] = useState("");
   const [isTwoFaModalOpen, setIsTwoFaModalOpen] = useState(false);
 
   const onSubmit = async (data: FormSchema) => {
@@ -73,7 +73,7 @@ export default function Page() {
         throw new Error(result.error);
       }
       if (result.twoFA) {
-        setUserEmail(data.email);
+        setChallenge(result.challenge);
         setIsTwoFaModalOpen(true);
         return;
       } else {
@@ -111,7 +111,7 @@ export default function Page() {
       <div className="page-shell">
         <Header />
         <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-          <TwoFALoginModal userEmail={userEmail} open={isTwoFaModalOpen} />
+          <TwoFALoginModal challenge={challenge} open={isTwoFaModalOpen} />
           <div className="flex flex-col gap-2 items-center">
             <h1
               className="text-4xl font-bold"

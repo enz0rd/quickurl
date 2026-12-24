@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import jwt from 'jsonwebtoken';
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
+import { verifySessionToken } from "@/lib/session";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
     apiVersion: '2025-06-30.basil',
@@ -9,28 +9,26 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
-        const { plan } = body;
+        const auth = verifySessionToken(request.headers.get("Authorization"));
+        if (!auth) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
 
+        const { plan } = await request.json().catch(() => ({}));
         if (!plan) {
             return NextResponse.json({ error: 'Plan is required' }, { status: 400 });
         }
 
-        const token = request.headers.get("Authorization");
-        if (!token) {
+        const userId = auth.id;
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        if (!user) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
-
-        const payload = jwt.verify(token, process.env.JWT_SECRET as string);
-        if (!payload || typeof payload !== "object" || !payload.id) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
-
-        const userId = payload.id;
-        let customerId = payload.customerId;
+        // o customer vem do banco: o do token pode estar desatualizado
+        let customerId = user.stripeCustomerId;
 
         if(!customerId) {
-            const customer = await stripe.customers.create({ email: payload.email });
+            const customer = await stripe.customers.create({ email: user.email });
             customerId = customer.id;
             await prisma.user.update({
                 where: { id: userId },
@@ -64,6 +62,7 @@ export async function POST(request: Request) {
             payment_method_types: ['card'],
             mode: 'subscription',
             customer: customerId,
+            client_reference_id: userId,
             line_items: [{
                 price: priceId,
                 quantity: 1,

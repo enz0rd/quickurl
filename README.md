@@ -71,6 +71,8 @@ Check changelog at [changelog.md](/changelog.md)
     ```
 
 The app runs at http://localhost:3000 and outgoing e-mails show up at http://localhost:8025.
+In production set `CRON_SECRET`, otherwise the cron routes refuse every request.
+To run the security regression tests, build and start the app (`npm run build && npm start`), then `npm run test:security` (localhost only).
 Stripe checkout needs real test keys in `.env`.
 
 ## Contributing

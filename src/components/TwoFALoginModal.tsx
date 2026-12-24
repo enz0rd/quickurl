@@ -25,10 +25,10 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function TwoFALoginModal({
-  userEmail,
+  challenge,
   open,
 }: {
-  userEmail: string;
+  challenge: string;
   open: boolean;
 }) {
   const {
@@ -53,13 +53,13 @@ export default function TwoFALoginModal({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: userEmail,
+          challenge,
           code: data.code,
         }),
       });
       if (!response.ok) {
         if (response.status === 401) {
-          toast.error("Invalid 2FA code", {
+          toast.error("Invalid or expired code. After 5 minutes, log in again.", {
             duration: 3000,
             position: "bottom-center",
             style: toastStyles.error,
@@ -67,7 +67,7 @@ export default function TwoFALoginModal({
           setIsLoading(false);
           return;
         }
-        toast.error("Error submitting 2FA code", {
+        toast.error(response.status === 429 ? "Too many attempts, please try again later" : "Error submitting 2FA code", {
           duration: 3000,
           position: "bottom-center",
           style: toastStyles.error,
@@ -112,7 +112,7 @@ export default function TwoFALoginModal({
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email: userEmail }),
+        body: JSON.stringify({ challenge }),
       });
       if (!response.ok) {
         toast.error("Error resetting 2FA", {
@@ -183,6 +183,7 @@ export default function TwoFALoginModal({
                 {isLoading ? <Loader className="h-5 w-5 animate-spin" /> : "Submit"}
             </Button>
             <Button
+                type="button"
                 className="bg-none border-none cursor-pointer text-zinc-400 text-xs mt-2 flex flex-row gap-2 items-center"
                 onClick={handleReset2FA}
                 disabled={isLoading}

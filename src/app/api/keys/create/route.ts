@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ValidateAPIKey, ValidateToken } from "@/lib/auth";
 import { createApiKeySchema } from "@/lib/schema";
+import { hasActivePlan } from "@/lib/plan";
 
 export async function POST(req: Request) {
     try {
@@ -28,6 +29,10 @@ export async function POST(req: Request) {
             userId = apiKey.key!.id;
         }
 
+
+        if (!(await hasActivePlan(userId))) {
+            return NextResponse.json({ error: "API keys require an active Pro subscription" }, { status: 403 });
+        }
 
         const body = await req.json();
 
